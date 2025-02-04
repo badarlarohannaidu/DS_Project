@@ -26,10 +26,10 @@ Page::Page()
  * @param pageIndex 
  */
 Page::Page(string tableName, int pageIndex)
-{
-    logger.log("Page::Page");
+{   logger.log("Page::Page");
     this->tableName = tableName;
     this->pageIndex = pageIndex;
+    if(tabormat==0){
     this->pageName = "../data/temp/" + this->tableName + "_Page" + to_string(pageIndex);
     Table table = *tableCatalogue.getTable(tableName);
     this->columnCount = table.columnCount;
@@ -49,6 +49,28 @@ Page::Page(string tableName, int pageIndex)
         }
     }
     fin.close();
+    }
+    if(tabormat==1){
+    this->pageName = "../data/temp/" + this->tableName + "_Page" + to_string(pageIndex);
+    Matrix table = *matrixCatalogue.getMatrix(tableName);
+    this->columnCount = table.columnCount;
+    uint maxRowCount = table.maxRowsPerBlock;
+    vector<int> row(columnCount, 0);
+    this->rows.assign(maxRowCount, row);
+
+    ifstream fin(pageName, ios::in);
+    this->rowCount = table.rowsPerBlockCount[pageIndex];
+    int number;
+    for (uint rowCounter = 0; rowCounter < this->rowCount; rowCounter++)
+    {
+        for (int columnCounter = 0; columnCounter < columnCount; columnCounter++)
+        {
+            fin >> number;
+            this->rows[rowCounter][columnCounter] = number;
+        }
+    }
+    fin.close();
+    }
 }
 
 /**

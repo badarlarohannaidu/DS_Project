@@ -12,6 +12,7 @@ ParsedQuery parsedQuery;
 TableCatalogue tableCatalogue;
 BufferManager bufferManager;
 MatrixCatalogue matrixCatalogue;
+uint tabormat;
 void doCommand()
 {
     logger.log("doCommand");
@@ -58,6 +59,10 @@ int main(void)
             cout << "SYNTAX ERROR" << endl;
             continue;
         }
+        if(tokenizedQuery[1]=="MATRIX"){
+            tabormat=1;
+        }
+        else{tabormat=0;}
 
         doCommand();
     }

@@ -8,3 +8,4 @@ extern ParsedQuery parsedQuery;
 extern TableCatalogue tableCatalogue;
 extern BufferManager bufferManager;
 extern MatrixCatalogue matrixCatalogue;
+extern uint tabormat;
