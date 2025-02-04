@@ -1,4 +1,6 @@
 #include"bufferManager.h"
+#pragma once
+
 /**
  * @brief The cursor is an important component of the system. To read from a
  * table, you need to initialize a cursor. The cursor reads rows from a page one
@@ -16,4 +18,11 @@ class Cursor{
     Cursor(string tableName, int pageIndex);
     vector<int> getNext();
     void nextPage(int pageIndex);
+};
+
+enum IndexingStrategy
+{
+    BTREE,
+    HASH,
+    NOTHING
 };

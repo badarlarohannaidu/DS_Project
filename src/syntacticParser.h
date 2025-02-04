@@ -1,5 +1,5 @@
 #include "tableCatalogue.h"
-
+#include "matrixCatalogue.h"
 using namespace std;
 
 enum QueryType
@@ -123,3 +123,4 @@ bool syntacticParseSOURCE();
 
 bool isFileExists(string tableName);
 bool isQueryFile(string fileName);
+

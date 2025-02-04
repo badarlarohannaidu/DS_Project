@@ -1,11 +1,5 @@
 #include "cursor.h"
 
-enum IndexingStrategy
-{
-    BTREE,
-    HASH,
-    NOTHING
-};
 
 /**
  * @brief The Table class holds all information related to a loaded table. It
