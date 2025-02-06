@@ -145,6 +145,9 @@ void Matrix::print()
     for (int rowCounter = 0; rowCounter < count; rowCounter++)
     {
         row = cursor.getNext();
+        if (row.size() > 20) {
+        row.resize(20);
+    }
         this->writeRow(row, cout);
     }
     printRowCount(this->rowCount);

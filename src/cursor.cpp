@@ -22,10 +22,19 @@ vector<int> Cursor::getNext()
     vector<int> result = this->page.getRow(this->pagePointer);
     this->pagePointer++;
     if(result.empty()){
+        if(tabormat==0){
         tableCatalogue.getTable(this->tableName)->getNextPage(this);
         if(!this->pagePointer){
             result = this->page.getRow(this->pagePointer);
             this->pagePointer++;
+        }
+        }
+        else if(tabormat==1){
+        matrixCatalogue.getMatrix(this->tableName)->getNextPage(this);
+        if(!this->pagePointer){
+            result = this->page.getRow(this->pagePointer);
+            this->pagePointer++;
+        }
         }
     }
     return result;

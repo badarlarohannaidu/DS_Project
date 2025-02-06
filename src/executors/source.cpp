@@ -67,6 +67,10 @@ void executeSOURCE()
             cout << "SYNTAX ERROR" << endl;
             continue;
         }
+        if(tokenizedQuery[1]=="MATRIX"){
+            tabormat=1;
+        }
+        else{tabormat=0;}
 
         doCommand1();
     }
