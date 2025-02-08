@@ -25,6 +25,12 @@ bool syntacticParse()
         return syntacticParseRENAME();
     else if(possibleQueryType == "EXPORT")
         return syntacticParseEXPORT();
+    else if(possibleQueryType == "ROTATE")
+        return syntacticParseROTATE();
+    else if(possibleQueryType == "CROSSTRANSPOSE")
+        return syntacticParseCROSSTRANSPOSE);
+    else if(possibleQueryType == "ANTISYMMETRY")
+        return syntacticParseANTISYMMETRY();
     else if(possibleQueryType == "SOURCE")
         return syntacticParseSOURCE();
     else

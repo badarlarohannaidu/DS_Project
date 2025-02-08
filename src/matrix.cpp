@@ -222,6 +222,102 @@ bool Matrix::extractFirstColumn(string firstLine)
     return true;
 }
 
+
+
+void Matrix::ROTATE() {
+    /*
+    logger.log("Matrix::ROTATE");
+
+    if (this->rowCount != this->columnCount) {
+        cout << "Matrix is not square matrix hence cannot rotate the Matrix." << endl;
+        return;
+    }
+
+    int n = this->rowCount; // Matrix dimension
+
+    // Calculates Number of blocks needed for the matrix
+    int numBlocks = this->blockCount;
+
+
+    // Allocate two additional temporary blocks for intermediate storage
+
+    vector<vector<int>> tempBlock1(this->maxRowsPerBlock, vector<int>(this->columnCount, 0));
+    vector<vector<int>> tempBlock2(this->maxRowsPerBlock, vector<int>(this->columnCount, 0));
+
+    // Iterate throughs layers of the matrix
+
+    for (int layer = 0; layer < n / 2; ++layer) {
+        int first = layer;
+        int last = n - 1 - layer;
+
+        for (int i = first; i < last; ++i) {
+            int offset = i - first;
+
+            // Save top element to tempBlock1
+            readElement(first, i, tempBlock1);
+
+            // Left -> Top
+            readElement(last - offset, first, tempBlock2);
+            writeElement(first, i, tempBlock2);
+
+            // Bottom -> Left
+            readElement(last, last - offset, tempBlock2);
+            writeElement(last - offset, first, tempBlock2);
+
+            // Right -> Bottom
+            readElement(i, last, tempBlock2);
+            writeElement(last, last - offset, tempBlock2);
+
+            // Top -> Right
+            writeElement(i, last, tempBlock1);
+        }
+    }
+    */
+}
+
+/**
+ * @brief Reads an element from the matrix at the given row and column.
+ * @param row The row index.
+ * @param col The column index.
+ * @param tempBlock The temporary block to store the element.
+ */
+void Matrix::readElement(int row, int col, vector<vector<int>>& tempBlock) {
+ /*
+    int blockIndex = row / this->maxRowsPerBlock;
+    int rowIndexInBlock = row % this->maxRowsPerBlock;
+
+    Page page = bufferManager.getPage(this->tableName, blockIndex);
+    vector<vector<int>> data = page.getMatrixRows();
+    tempBlock[0][0] = data[rowIndexInBlock][col]; // Store the element in the top-left of the temp block
+    page.close();
+    
+     */
+}
+
+/**
+ * @brief Writes an element to the matrix at the given row and column.
+ * @param row The row index.
+ * @param col The column index.
+ * @param tempBlock The temporary block containing the element to write.
+ */
+ 
+
+void Matrix::writeElement(int row, int col, vector<vector<int>>& tempBlock) 
+{
+
+ /*
+    int blockIndex = row / this->maxRowsPerBlock;
+    int rowIndexInBlock = row % this->maxRowsPerBlock;
+
+    Page page = bufferManager.getPage(this->tableName, blockIndex);
+    vector<vector<int>> data = page.getMatrixRows();
+    data[rowIndexInBlock][col] = tempBlock[0][0]; // Retrieve the element from the top-left of the temp block
+    page.setMatrixRows(data);
+    page.close();
+    */
+}
+*/
+
 /**
  * @brief Function to check if table is already exported
  *
@@ -260,4 +356,6 @@ Cursor Matrix::getCursor()
     Cursor cursor(this->tableName, 0);
     return cursor;
 }
+
+
 

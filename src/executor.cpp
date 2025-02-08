@@ -16,7 +16,11 @@ void executeCommand(){
         case RENAME: executeRENAME(); break;
         case SELECTION: executeSELECTION(); break;
         case SORT: executeSORT(); break;
+        case ROTATE: executeROTATE(); break;
+        //case CROSSTRANSPOSE: executeCROSSTRANSPOSE(); break;
+        //case ANTISYMMETRY: executeANTISYMMETRY(); break;
         case SOURCE: executeSOURCE(); break;
+
         default: cout<<"PARSING ERROR"<<endl;
     }
 
