@@ -17,8 +17,8 @@ void executeCommand(){
         case SELECTION: executeSELECTION(); break;
         case SORT: executeSORT(); break;
         case ROTATE: executeROTATE(); break;
-        //case CROSSTRANSPOSE: executeCROSSTRANSPOSE(); break;
-        //case ANTISYMMETRY: executeANTISYMMETRY(); break;
+        // case CROSSTRANSPOSE: executeCROSSTRANSPOSE(); break;
+        case CHECKANTISYM: executeCHECKANTISYM(); break;
         case SOURCE: executeSOURCE(); break;
 
         default: cout<<"PARSING ERROR"<<endl;

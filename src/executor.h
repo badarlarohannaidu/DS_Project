@@ -17,7 +17,7 @@ void executeSELECTION();
 void executeSORT();
 void executeROTATE();
 //void executeCROSSTRANSPOSE();
-//void executeANTISYMMETRY();
+void executeCHECKANTISYM();
 void executeSOURCE();
 
 

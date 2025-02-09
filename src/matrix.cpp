@@ -224,7 +224,7 @@ bool Matrix::extractFirstColumn(string firstLine)
 
 
 
-void Matrix::ROTATE() {
+void Matrix::rotate() {
     /*
     logger.log("Matrix::ROTATE");
 
@@ -316,7 +316,6 @@ void Matrix::writeElement(int row, int col, vector<vector<int>>& tempBlock)
     page.close();
     */
 }
-*/
 
 /**
  * @brief Function to check if table is already exported
