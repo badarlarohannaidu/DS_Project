@@ -37,6 +37,10 @@ public:
     void makePermanent();
     bool isPermanent();
     void getNextPage(Cursor *cursor);
+    void rotate();
+    void readElement(int row, int col, vector<vector<int>>& tempBlock);
+    void writeElement(int row, int col, vector<vector<int>>& tempBlock);
+    
     Cursor getCursor();
     void unload();
 

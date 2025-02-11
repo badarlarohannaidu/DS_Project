@@ -18,6 +18,9 @@ enum QueryType
     SELECTION,
     SORT,
     SOURCE,
+    ROTATE,
+    CROSSTRANSPOSE,
+    CHECKANTISYM,
     UNDETERMINED
 };
 
@@ -120,7 +123,9 @@ bool syntacticParseRENAME();
 bool syntacticParseSELECTION();
 bool syntacticParseSORT();
 bool syntacticParseSOURCE();
-
+bool syntacticParseROTATE();
+bool syntacticParseCROSSTRANSPOSE();
+bool syntacticParseCHECKANTISYM();
 bool isFileExists(string tableName);
 bool isQueryFile(string fileName);
 
