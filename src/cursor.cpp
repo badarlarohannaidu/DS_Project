@@ -28,7 +28,7 @@ vector<int> Cursor::getNext()
             result = this->page.getRow(this->pagePointer);
             this->pagePointer++;
         }
-        }
+    }
         else if(tabormat==1){
         matrixCatalogue.getMatrix(this->tableName)->getNextPage(this);
         if(!this->pagePointer){

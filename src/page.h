@@ -19,7 +19,13 @@ class Page{
     vector<vector<int>> rows;
 
     public:
-
+    vector<vector<int>> getRows(){
+    return rows;
+    }
+    int rowcountfn(){
+        return rowCount;
+    }
+    void setelement(int i,int j, int val);
     string pageName = "";
     Page();
     Page(string tableName, int pageIndex);
