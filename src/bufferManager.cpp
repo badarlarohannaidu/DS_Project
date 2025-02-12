@@ -91,7 +91,20 @@ void BufferManager::writePage(string tableName, int pageIndex, vector<vector<int
     Page page(tableName, pageIndex, rows, rowCount);
     page.writePage();
 }
-
+void BufferManager::deletePage(string pageName)
+{
+    logger.log("BufferManager::deletePage");
+    for (auto it = this->pages.begin(); it != this->pages.end(); ++it)
+    {
+        if (it->pageName == pageName)
+        {
+            this->pages.erase(it);
+            logger.log("BufferManager::deletePage: Page removed from buffer");
+            return;
+        }
+    }
+    logger.log("BufferManager::deletePage: Page not found in buffer");
+}
 /**
  * @brief Deletes file names fileName
  *

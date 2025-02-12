@@ -18,7 +18,7 @@ bool semanticParse(){
         case SORT: return semanticParseSORT();
         case SOURCE: return semanticParseSOURCE();
         case ROTATE: return semanticParseROTATE();
-        // case CROSSTRANSPOSE: return semanticParseCROSSTRANSPOSE();
+        case CROSSTRANSPOSE: return semanticParseCROSSTRANSPOSE();
         case CHECKANTISYM: return semanticParseCHECKANTISYM();
         default: cout<<"SEMANTIC ERROR"<<endl;
     }

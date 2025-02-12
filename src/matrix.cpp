@@ -225,7 +225,7 @@ bool Matrix::extractFirstColumn(string firstLine)
 
 
 void Matrix::rotate() {
-    /*
+    
     logger.log("Matrix::ROTATE");
 
     if (this->rowCount != this->columnCount) {
@@ -272,7 +272,7 @@ void Matrix::rotate() {
             writeElement(i, last, tempBlock1);
         }
     }
-    */
+    
 }
 
 /**

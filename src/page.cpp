@@ -111,12 +111,16 @@ void Page::writePage()
     for (int rowCounter = 0; rowCounter < this->rowCount; rowCounter++)
     {
         for (int columnCounter = 0; columnCounter < this->columnCount; columnCounter++)
-        {
-            if (columnCounter != 0)
+        {   if (columnCounter != 0)
                 fout << " ";
             fout << this->rows[rowCounter][columnCounter];
         }
         fout << endl;
     }
     fout.close();
+        // Re-open the file in input mode to read and print its contents
 }
+
+void Page::setelement(int i,int j, int val) {
+        this->rows[i][j]=val;
+    }

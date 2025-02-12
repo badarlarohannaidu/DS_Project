@@ -27,8 +27,8 @@ bool syntacticParse()
         return syntacticParseEXPORT();
     else if(possibleQueryType == "ROTATE")
         return syntacticParseROTATE();
-    // else if(possibleQueryType == "CROSSTRANSPOSE")
-    //     return syntacticParseCROSSTRANSPOSE();
+    else if(possibleQueryType == "CROSSTRANSPOSE")
+        return syntacticParseCROSSTRANSPOSE();
     else if(possibleQueryType == "CHECKANTISYM")
         return syntacticParseCHECKANTISYM();
     else if(possibleQueryType == "SOURCE")
