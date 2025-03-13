@@ -66,5 +66,47 @@ bool semanticParseJOIN()
 void executeJOIN()
 {
     logger.log("executeJOIN");
+    Table table1 = *(tableCatalogue.getTable(parsedQuery.joinFirstRelationName));
+    Table table2 = *(tableCatalogue.getTable(parsedQuery.joinSecondRelationName));
+    int ind1= table1.getColumnIndex(parsedQuery.joinFirstColumnName);
+    int ind2=table2.getColumnIndex(parsedQuery.joinSecondColumnName);
+    vector<string> rescol;
+    rescol.insert(rescol.end(),table1.columns.begin(),table1.columns.end());
+    rescol.insert(rescol.end(),table2.columns.begin(),table2.columns.end());
+    Table* restable= new Table(parsedQuery.joinResultRelationName,rescol);
+    Cursor cursor1 = table1.getCursor();
+    Cursor cursor2 = table2.getCursor();
+
+    vector<int> row1 = cursor1.getNext();
+    vector<int> row2 = cursor2.getNext();;
+    vector<int> resrow;
+    resrow.reserve(restable->columnCount);
+    vector<vector<vector<int>>> hash1(7),hash2(7);
+    while(!row1.empty()){
+        hash1[row1[ind1]%7].push_back(row1);
+        row1=cursor1.getNext();
+    }
+    while(!row2.empty()){
+        hash2[row2[ind2]%7].push_back(row2);
+        row2=cursor2.getNext();
+    }
+    for(int i=0;i<7;i++){
+        map<int,vector<vector<int>>> hashz;
+        for (const auto& row : hash1[i]) {
+         hashz[row[ind1]].push_back(row);   
+        }
+        for (const auto& row : hash2[i]) {
+         if (hashz.find(row[ind2]) != hashz.end()){
+            for (const auto& row1 : hashz[row[ind2]]){
+                    cout<<row1[ind1]<<" "<<row[ind2]<<"\n";
+                    resrow=row1;
+                    resrow.insert(resrow.end(),row.begin(),row.end());
+                    restable->writeRow<int>(resrow);
+            }
+         } 
+        }
+    }
+    restable->blockify();
+    tableCatalogue.insertTable(restable);
     return;
 }
