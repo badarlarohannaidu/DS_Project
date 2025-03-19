@@ -19,6 +19,8 @@ void executeROTATE();
 void executeCROSSTRANSPOSE();
 void executeCHECKANTISYM();
 void executeSOURCE();
+void executeORDER();
+void executeGROUP();
 
 
 bool evaluateBinOp(int value1, int value2, BinaryOperator binaryOperator);

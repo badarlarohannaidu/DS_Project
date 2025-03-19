@@ -19,3 +19,5 @@ bool semanticParseSOURCE();
 bool semanticParseROTATE();
 bool semanticParseCROSSTRANSPOSE();
 bool semanticParseCHECKANTISYM();
+bool semanticParseORDER();
+bool semanticParseGROUP();

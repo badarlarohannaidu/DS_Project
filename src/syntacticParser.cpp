@@ -54,7 +54,10 @@ bool syntacticParse()
             return syntacticParseDISTINCT();
         else if (possibleQueryType == "SORT")
             return syntacticParseSORT();
-        else
+        else if (possibleQueryType == "ORDER")
+            return syntacticParseORDER();
+        else if (possibleQueryType == "GROUP")
+            return syntacticParseGROUP();
         {
             cout << "SYNTAX ERROR" << endl;
             return false;
@@ -118,6 +121,20 @@ void ParsedQuery::clear()
     this->sortResultRelationName = "";
     this->sortColumnName = "";
     this->sortRelationName = "";
+
+    this->orderResultRelationName = "";
+    this->orderColumnName = "";
+    this->orderRelationName = "";
+
+    this->groupResultRelationName = "";
+    this->groupRelationName = "";
+    this->groupColumn1Name = "";
+    this->groupColumn2Name = "";
+    this->groupColumn3Name = "";
+    this->groupBinaryOperator = NO_BINOP_CLAUSE;
+    this->groupAggregateType1 = NO_AGGREGATE_CLAUSE;
+    this->groupAggregateType2 = NO_AGGREGATE_CLAUSE;
+
 
     this->sourceFileName = "";
 }

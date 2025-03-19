@@ -21,6 +21,8 @@ enum QueryType
     ROTATE,
     CROSSTRANSPOSE,
     CHECKANTISYM,
+    ORDER,
+    GROUP,
     UNDETERMINED
 };
 
@@ -47,6 +49,16 @@ enum SelectType
     COLUMN,
     INT_LITERAL,
     NO_SELECT_CLAUSE
+};
+
+enum AggregationType
+{
+    MAX,
+    MIN,
+    COUNT,
+    SUM,
+    AVG,
+    NO_AGGREGATE_CLAUSE
 };
 
 class ParsedQuery
@@ -102,6 +114,20 @@ public:
     string sortColumnName = "";
     string sortRelationName = "";
 
+    string orderResultRelationName = "";
+    string orderRelationName = "";
+    string orderColumnName = "";
+
+    BinaryOperator groupBinaryOperator = NO_BINOP_CLAUSE;
+    AggregationType groupAggregateType1 = NO_AGGREGATE_CLAUSE;
+    AggregationType groupAggregateType2 = NO_AGGREGATE_CLAUSE;
+    string groupResultRelationName = "";
+    string groupRelationName = "";
+    string groupColumn1Name = "";
+    string groupColumn2Name = "";
+    string groupColumn3Name = "";
+
+
     string sourceFileName = "";
 
     ParsedQuery();
@@ -126,6 +152,8 @@ bool syntacticParseSOURCE();
 bool syntacticParseROTATE();
 bool syntacticParseCROSSTRANSPOSE();
 bool syntacticParseCHECKANTISYM();
+bool syntacticParseORDER();
+bool syntacticParseGROUP();
 bool isFileExists(string tableName);
 bool isQueryFile(string fileName);
 
