@@ -49,9 +49,150 @@ bool semanticParseORDER(){
 
     return true;
 }
-
+int colind;
+static bool orderComparator(vector<int> a, vector<int> b) {
+            if (parsedQuery.sortingStrategy==ASC){
+                cout<<colind<<"\n";
+                return a[colind] < b[colind];}
+            else if (parsedQuery.sortingStrategy==DESC){
+                return a[colind] > b[colind];}
+}
+struct OrderComparator1 {
+    bool operator()(const pair<vector<int>,int>& a, const pair<vector<int>,int>& b) const {
+        if (parsedQuery.sortingStrategy == ASC) {
+            return a.first[colind] > b.first[colind];  // Min-heap for ASC
+        } else {
+            return a.first[colind] < b.first[colind];  // Max-heap for DESC
+        }
+    }
+};
 void executeORDER(){
     logger.log("executeORDER");
     printf("Order by executed\n");
+    Table* table = tableCatalogue.getTable(parsedQuery.orderRelationName);
+    Table *sortedTable = new Table(parsedQuery.orderResultRelationName, table->columns); 
+    Cursor cursor = table->getCursor();
+    vector<int> row = cursor.getNext();
+    while (!row.empty()) {
+        sortedTable->writeRow(row);
+        row = cursor.getNext();
+    }
+    sortedTable->blockify();
+    tableCatalogue.insertTable(sortedTable);
+    colind=sortedTable->getColumnIndex(parsedQuery.orderColumnName);
+    int count=0;
+    cout<<sortedTable->maxRowsPerBlock<<"\n";
+    cout<<sortedTable->rowsPerBlockCount.size()<<"\n";
+    Cursor cursor1=sortedTable->getCursor();
+    int ind=0;
+    vector<vector<int>> v;
+    int pg=0;
+    while(true){
+        vector<int> row1=cursor1.getNext();
+        if(row1.empty()){
+            break;
+        }
+        count++;
+        v.push_back(row1);
+        if(count==sortedTable->maxRowsPerBlock){
+            sort(v.begin(),v.end(),orderComparator);
+            bufferManager.writePage(sortedTable->tableName, pg, v, count);
+            bufferManager.deletePage("../data/temp/"+sortedTable->tableName + "_Page" + to_string(pg));
+            v.clear();
+            count=0;
+            pg+=1;
+        }
+    }
+    if (v.size() > 0) {
+        sort(v.begin(), v.end(), orderComparator);
+        for(int i=0;i<v.size();i++){
+            cout<<v[i][0]<<"\n";
+        }
+        bufferManager.writePage(sortedTable->tableName, pg, v, count);
+        bufferManager.deletePage("../data/temp/"+sortedTable->tableName + "_Page" + to_string(pg));
+        count = 0;
+        v.clear();
+        pg+=1;
+    }
+    // int mergiters = ceil(log((int)sortedTable->blockCount) / log((int)BLOCK_COUNT - 1));
+    // // K-way merge
+    // int K = BLOCK_COUNT-1;
+    vector<Cursor> pageCursor;
+    int arr[pg];
+    for(int i=0;i<pg;i++){
+        cout<<"HI\n";
+        pageCursor.push_back(Cursor(parsedQuery.orderResultRelationName,i));
+        arr[i]=0;
+    }
+    priority_queue<pair<vector<int>,int>,vector<pair<vector<int>,int>>,OrderComparator1> pq;
+    vector<vector<int>> v1;
+    for(int i=0;i<pg;i++){
+        pq.push({pageCursor[i].getNext(),i});
+    }
+    count=0;
+    int pg1=0;
+    while(!pq.empty()){
+        pair<vector<int>,int> pp=pq.top();
+        pq.pop();
+        arr[pp.second]+=1;
+        v1.push_back(pp.first);
+        count++;
+        if(count==sortedTable->maxRowsPerBlock){
+            ofstream fout("../data/temp/"+parsedQuery.orderResultRelationName+"_Temporary_"+to_string(pg1), ios::trunc);
+            for (int rowCounter = 0; rowCounter < v1.size(); rowCounter++)
+            {
+                for (int columnCounter = 0; columnCounter < v1[rowCounter].size(); columnCounter++)
+                {   if (columnCounter != 0)
+                        fout << " ";
+                    fout << v1[rowCounter][columnCounter];
+                }
+                fout << endl;
+            }
+            fout.close();
+            count=0;
+            pg1+=1;
+            v1.clear();
+        }
+
+
+        if(arr[pp.second]!=sortedTable->maxRowsPerBlock){
+            vector<int> row1=pageCursor[pp.second].getNext();
+            if(!row1.empty()){
+            pq.push({row1,pp.second});}
+        }
+    }
+    if(v1.size()>0){
+    ofstream fout("../data/temp/"+parsedQuery.orderResultRelationName+"_Temporary_"+to_string(pg1), ios::trunc);
+            for (int rowCounter = 0; rowCounter < v1.size(); rowCounter++)
+            {
+                for (int columnCounter = 0; columnCounter < v1[rowCounter].size(); columnCounter++)
+                {   if (columnCounter != 0)
+                        fout << " ";
+                    fout << v1[rowCounter][columnCounter];
+                }
+                fout << endl;
+            }
+            fout.close();
+            count=0;
+            pg1+=1;
+            v1.clear();
+        }
+        for(int i=0;i<pg1;i++){
+            std::string temp_file ="../data/temp/"+ parsedQuery.orderResultRelationName+"_Temporary_"+to_string(i);
+            std::string destination_file = "../data/temp/"+parsedQuery.orderResultRelationName+"_Page"+to_string(i);
+
+            // Delete the destination file if it exists
+            if (std::filesystem::exists(destination_file)) {
+                std::filesystem::remove(destination_file);
+            }
+
+            // Rename the temporary file to the destination file
+            std::filesystem::rename(temp_file, destination_file);
+
+            std::cout << "Renamed " << temp_file << " to " << destination_file << " after deleting the previous one.\n";
+            bufferManager.deletePage("../data/temp/"+sortedTable->tableName + "_Page" + to_string(i));
+
+        }
+    
     return;
 }
