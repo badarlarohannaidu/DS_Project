@@ -60,9 +60,9 @@ static bool orderComparator(vector<int> a, vector<int> b) {
 struct OrderComparator1 {
     bool operator()(const pair<vector<int>,int>& a, const pair<vector<int>,int>& b) const {
         if (parsedQuery.sortingStrategy == ASC) {
-            return a.first[colinds] > b.first[colinds];  // Min-heap for ASC
+            return a.first[colinds] < b.first[colinds];  // Min-heap for ASC
         } else {
-            return a.first[colinds] < b.first[colinds];  // Max-heap for DESC
+            return a.first[colinds] > b.first[colinds];  // Max-heap for DESC
         }
     }
 };

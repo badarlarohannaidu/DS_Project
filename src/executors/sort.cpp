@@ -81,13 +81,14 @@ struct sortComparator1 {
     bool operator()(const pair<vector<int>,int>& a, const pair<vector<int>,int>& b) const {
         for(int i=0;i<colind.size();i++){
             if(a.first[colind[i]]!=b.first[colind[i]]){
-        if (parsedQuery.sortingStrategy == ASC) {
-            return a.first[colind[i]] > b.first[colind[i]];  // Min-heap for ASC
-        } else {
-            return a.first[colind[i]] < b.first[colind[i]];  // Max-heap for DESC
+        if (parsedQuery.sortStrategy[i] == ASC) {
+            return a.first[colind[i]] < b.first[colind[i]];  // Min-heap for ASC
+        } else  if (parsedQuery.sortStrategy[i] == DESC) {
+            return a.first[colind[i]] > b.first[colind[i]];  // Max-heap for DESC
             }
         }
         }
+        return false;
     }
 };
 void executeSORT(){
@@ -119,9 +120,6 @@ void executeSORT(){
     }
     if (v.size() > 0) {
         sort(v.begin(), v.end(), sortComparator);
-        for(int i=0;i<v.size();i++){
-            cout<<v[i][0]<<"\n";
-        }
         bufferManager.writePage(table->tableName, pg, v, count);
         bufferManager.deletePage("../data/temp/"+table->tableName + "_Page" + to_string(pg));
         count = 0;
@@ -131,7 +129,6 @@ void executeSORT(){
     vector<Cursor> pageCursor;
     int arr[pg];
     for(int i=0;i<pg;i++){
-        cout<<"HI\n";
         pageCursor.push_back(Cursor(table->tableName,i));
         arr[i]=0;
     }
@@ -149,7 +146,6 @@ void executeSORT(){
         v1.push_back(pp.first);
         count++;
         if(count==table->maxRowsPerBlock){
-            cout<<pg1<<"KGFVI\n";
             ofstream fout("../data/temp/"+table->tableName+"_Temporary_"+to_string(pg1), ios::trunc);
             for (int rowCounter = 0; rowCounter < v1.size(); rowCounter++)
             {
@@ -177,7 +173,7 @@ void executeSORT(){
             
         ofstream fout("../data/temp/"+table->tableName+"_Temporary_"+to_string(pg1), ios::trunc);
                 for (int rowCounter = 0; rowCounter < v1.size(); rowCounter++)
-                {
+                { cout<<v[rowCounter][0]<<"\n";
                     for (int columnCounter = 0; columnCounter < v1[rowCounter].size(); columnCounter++)
                     {   if (columnCounter != 0)
                             fout << " ";

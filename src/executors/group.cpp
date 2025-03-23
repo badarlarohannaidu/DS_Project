@@ -114,24 +114,24 @@ static bool groupComparator(vector<int> a, vector<int> b) {
 }
 struct groupComparator1 {
     bool operator()(const pair<vector<int>,int>& a, const pair<vector<int>,int>& b) const {
-            return a.first[colindg] > b.first[colindg];  // Min-heap for ASC
+            return a.first[colindg] < b.first[colindg];  // Min-heap for ASC
     }
 };
 class Prop{
     public:
-        int id;
-        int sum;
-        int count;
-        int avg;
-        int min;
-        int max;
-        int sum1;
-        int count1;
-        int avg1;
-        int min1;
-        int max1;
+        long long int id;
+        long long int sum;
+        long long int count;
+        long long int avg;
+        long long int min;
+        long long int max;
+        long long int sum1;
+        long long int count1;
+        long long int avg1;
+        long long int min1;
+        long long int max1;
     public:
-        Prop(int z,int k,int k2) : 
+        Prop(long int z,long long int k,long long int k2) : 
             id(z), sum(k), count(1), avg(k), min(k), max(k),
             sum1(k2), count1(k2), avg1(k2), min1(k2), max1(k2) {} ;
 };
@@ -268,7 +268,7 @@ void executeGROUP(){
         while(!row2.empty()){
             if(v3.empty() || v3[0]->id!=row2[colindg]){
                 if(!v3.empty()){
-                int z5=0,z6=0;
+                long long int z5=0,z6=0;
                 switch (parsedQuery.groupAggregateType1)
                 {
                 case SUM:
@@ -311,7 +311,7 @@ void executeGROUP(){
                 }
                 if(evaluateBinOp(z5,o1,parsedQuery.groupBinaryOperator)){
                     cout<<z5<<" "<<"CFR"<<'\n';
-                    vector<int> k3={v3[0]->id,z6};
+                    vector<long long int> k3={v3[0]->id,z6};
                     groupTable->writeRow(k3);
                 }
                 v3.pop_back();
@@ -323,14 +323,14 @@ void executeGROUP(){
             else{
                 v3[0]->sum+=row2[colindg2];
                 v3[0]->count+=1;
-                v3[0]->min=min(v3[0]->min,row2[colindg2]);
-                v3[0]->max=max(v3[0]->max,row2[colindg2]);
+                v3[0]->min=min(v3[0]->min,(long long int)row2[colindg2]);
+                v3[0]->max=max(v3[0]->max,(long long int)row2[colindg2]);
                 v3[0]->avg=(v3[0]->sum)/(v3[0]->count);
                 //
                 v3[0]->sum1+=row2[colindg3];
                 v3[0]->count1+=1;
-                v3[0]->min1=min(v3[0]->min1,row2[colindg3]);
-                v3[0]->max1=max(v3[0]->max1,row2[colindg3]);
+                v3[0]->min1=min(v3[0]->min1,(long long int)row2[colindg3]);
+                v3[0]->max1=max(v3[0]->max1,(long long int)row2[colindg3]);
                 v3[0]->avg1=(v3[0]->sum1)/(v3[0]->count1);
             }
             row2=c1.getNext();
