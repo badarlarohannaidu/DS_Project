@@ -72,7 +72,7 @@ public:
     string crossResultRelationName = "";
     string crossFirstRelationName = "";
     string crossSecondRelationName = "";
-
+    
     string distinctResultRelationName = "";
     string distinctRelationName = "";
 

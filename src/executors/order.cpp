@@ -81,8 +81,6 @@ void executeORDER(){
     tableCatalogue.insertTable(sortedTable);
     colind=sortedTable->getColumnIndex(parsedQuery.orderColumnName);
     int count=0;
-    cout<<sortedTable->maxRowsPerBlock<<"\n";
-    cout<<sortedTable->rowsPerBlockCount.size()<<"\n";
     Cursor cursor1=sortedTable->getCursor();
     int ind=0;
     vector<vector<int>> v;
@@ -121,7 +119,7 @@ void executeORDER(){
     int arr[pg];
     for(int i=0;i<pg;i++){
         cout<<"HI\n";
-        pageCursor.push_back(Cursor(parsedQuery.orderResultRelationName,i));
+        pageCursor.push_back(Cursor(sortedTable->tableName,i));
         arr[i]=0;
     }
     priority_queue<pair<vector<int>,int>,vector<pair<vector<int>,int>>,OrderComparator1> pq;
@@ -138,7 +136,7 @@ void executeORDER(){
         v1.push_back(pp.first);
         count++;
         if(count==sortedTable->maxRowsPerBlock){
-            ofstream fout("../data/temp/"+parsedQuery.orderResultRelationName+"_Temporary_"+to_string(pg1), ios::trunc);
+            ofstream fout("../data/temp/"+sortedTable->tableName+"_Temporary_"+to_string(pg1), ios::trunc);
             for (int rowCounter = 0; rowCounter < v1.size(); rowCounter++)
             {
                 for (int columnCounter = 0; columnCounter < v1[rowCounter].size(); columnCounter++)
@@ -162,7 +160,7 @@ void executeORDER(){
         }
     }
     if(v1.size()>0){
-    ofstream fout("../data/temp/"+parsedQuery.orderResultRelationName+"_Temporary_"+to_string(pg1), ios::trunc);
+    ofstream fout("../data/temp/"+sortedTable->tableName+"_Temporary_"+to_string(pg1), ios::trunc);
             for (int rowCounter = 0; rowCounter < v1.size(); rowCounter++)
             {
                 for (int columnCounter = 0; columnCounter < v1[rowCounter].size(); columnCounter++)
@@ -178,8 +176,8 @@ void executeORDER(){
             v1.clear();
         }
         for(int i=0;i<pg1;i++){
-            std::string temp_file ="../data/temp/"+ parsedQuery.orderResultRelationName+"_Temporary_"+to_string(i);
-            std::string destination_file = "../data/temp/"+parsedQuery.orderResultRelationName+"_Page"+to_string(i);
+            std::string temp_file ="../data/temp/"+ sortedTable->tableName+"_Temporary_"+to_string(i);
+            std::string destination_file = "../data/temp/"+sortedTable->tableName+"_Page"+to_string(i);
 
             // Delete the destination file if it exists
             if (std::filesystem::exists(destination_file)) {
@@ -189,7 +187,6 @@ void executeORDER(){
             // Rename the temporary file to the destination file
             std::filesystem::rename(temp_file, destination_file);
 
-            std::cout << "Renamed " << temp_file << " to " << destination_file << " after deleting the previous one.\n";
             bufferManager.deletePage("../data/temp/"+sortedTable->tableName + "_Page" + to_string(i));
 
         }

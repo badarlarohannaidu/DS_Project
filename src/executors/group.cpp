@@ -8,6 +8,7 @@
  * binary operators allowed are: ==, <, <=, >, >=.
  * aggregate functions can be: MAX, MIN, COUNT, SUM, AVG.
  */
+int o1;
 bool syntacticParseGROUP(){
     logger.log("syntacticParseGROUP");
     if(tokenizedQuery.size()!= 15 || tokenizedQuery[3] != "BY" || tokenizedQuery[5] != "FROM" || tokenizedQuery[7] != "HAVING" || tokenizedQuery[12] != "RETURN"){
@@ -72,7 +73,9 @@ bool syntacticParseGROUP(){
         cout<<"SYNTAX ERROR"<<endl;
         return false;
     }
-
+    cout<<tokenizedQuery[11]<<'\n';
+    o1=stoi(tokenizedQuery[11]);
+    return true;
 }
 
 bool semanticParseGROUP(){
@@ -105,9 +108,236 @@ bool semanticParseGROUP(){
 
     return true;
 }
-
+int colindg;
+static bool groupComparator(vector<int> a, vector<int> b) {
+        return a[colindg] < b[colindg];
+}
+struct groupComparator1 {
+    bool operator()(const pair<vector<int>,int>& a, const pair<vector<int>,int>& b) const {
+            return a.first[colindg] > b.first[colindg];  // Min-heap for ASC
+    }
+};
+class Prop{
+    public:
+        int id;
+        int sum;
+        int count;
+        int avg;
+        int min;
+        int max;
+        int sum1;
+        int count1;
+        int avg1;
+        int min1;
+        int max1;
+    public:
+        Prop(int z,int k,int k2) : 
+            id(z), sum(k), count(1), avg(k), min(k), max(k),
+            sum1(k2), count1(k2), avg1(k2), min1(k2), max1(k2) {} ;
+};
 void executeGROUP(){
     logger.log("executeGROUP");
+    Table* table = tableCatalogue.getTable(parsedQuery.groupRelationName);
+    Table *sortedTable = new Table("TABLETEMP", table->columns);
+    Cursor cursor = table->getCursor();
+    vector<int> row = cursor.getNext();
+    while (!row.empty()) {
+        sortedTable->writeRow(row);
+        row = cursor.getNext();
+    }
+    sortedTable->blockify();
+    tableCatalogue.insertTable(sortedTable);
+    colindg=sortedTable->getColumnIndex(parsedQuery.groupColumn1Name);
+    int colindg2=sortedTable->getColumnIndex(parsedQuery.groupColumn2Name);
+    int colindg3=sortedTable->getColumnIndex(parsedQuery.groupColumn3Name);
+    Table *groupTable = new Table(parsedQuery.groupResultRelationName,{table->columns[colindg],tokenizedQuery[13]+table->columns[colindg3]});
+    Cursor cursor1=sortedTable->getCursor();
+    cout<<"ejh\n";
+    int ind=0;
+    int count=0;
+    vector<vector<int>> v;
+    int pg=0;
+    while(true){
+        vector<int> row1=cursor1.getNext();
+        if(row1.empty()){
+            break;
+        }
+        count++;
+        v.push_back(row1);
+        if(count==sortedTable->maxRowsPerBlock){
+            sort(v.begin(),v.end(),groupComparator);
+            bufferManager.writePage(sortedTable->tableName, pg, v, count);
+            bufferManager.deletePage("../data/temp/"+sortedTable->tableName + "_Page" + to_string(pg));
+            v.clear();
+            count=0;
+            pg+=1;
+        }
+    }
+    cout<<"ejh\n";
+    if (v.size() > 0) {
+        sort(v.begin(), v.end(), groupComparator);
+        for(int i=0;i<v.size();i++){
+            cout<<v[i][0]<<"\n";
+        }
+        bufferManager.writePage(sortedTable->tableName, pg, v, count);
+        bufferManager.deletePage("../data/temp/"+sortedTable->tableName + "_Page" + to_string(pg));
+        count = 0;
+        v.clear();
+        pg+=1;
+    }
+    cout<<"ejh\n";
+    vector<Cursor> pageCursor;
+    int arr[pg];
+    for(int i=0;i<pg;i++){
+        cout<<"HI\n";
+        pageCursor.push_back(Cursor(sortedTable->tableName,i));
+        arr[i]=0;
+    }
+    priority_queue<pair<vector<int>,int>,vector<pair<vector<int>,int>>,groupComparator1> pq;
+    vector<vector<int>> v1;
+    for(int i=0;i<pg;i++){
+        pq.push({pageCursor[i].getNext(),i});
+    }
+    count=0;
+    int pg1=0;
+    while(!pq.empty()){
+        pair<vector<int>,int> pp=pq.top();
+        pq.pop();
+        arr[pp.second]+=1;
+        v1.push_back(pp.first);
+        count++;
+        if(count==sortedTable->maxRowsPerBlock){
+            ofstream fout("../data/temp/"+sortedTable->tableName+"_Temporary_"+to_string(pg1), ios::trunc);
+            for (int rowCounter = 0; rowCounter < v1.size(); rowCounter++)
+            {
+                for (int columnCounter = 0; columnCounter < v1[rowCounter].size(); columnCounter++)
+                {   if (columnCounter != 0)
+                        fout << " ";
+                    fout << v1[rowCounter][columnCounter];
+                }
+                fout << endl;
+            }
+            fout.close();
+            count=0;
+            pg1+=1;
+            v1.clear();
+        }
+
+
+        if(arr[pp.second]!=sortedTable->maxRowsPerBlock){
+            vector<int> row1=pageCursor[pp.second].getNext();
+            if(!row1.empty()){
+            pq.push({row1,pp.second});}
+        }
+    }
+    if(v1.size()>0){
+    ofstream fout("../data/temp/"+sortedTable->tableName+"_Temporary_"+to_string(pg1), ios::trunc);
+            for (int rowCounter = 0; rowCounter < v1.size(); rowCounter++)
+            {
+                for (int columnCounter = 0; columnCounter < v1[rowCounter].size(); columnCounter++)
+                {   if (columnCounter != 0)
+                        fout << " ";
+                    fout << v1[rowCounter][columnCounter];
+                }
+                fout << endl;
+            }
+            fout.close();
+            count=0;
+            pg1+=1;
+            v1.clear();
+        }
+        for(int i=0;i<pg1;i++){
+            std::string temp_file ="../data/temp/"+ sortedTable->tableName+"_Temporary_"+to_string(i);
+            std::string destination_file = "../data/temp/"+sortedTable->tableName+"_Page"+to_string(i);
+
+            // Delete the destination file if it exists
+            if (std::filesystem::exists(destination_file)) {
+                std::filesystem::remove(destination_file);
+            }
+
+            // Rename the temporary file to the destination file
+            std::filesystem::rename(temp_file, destination_file);
+
+            bufferManager.deletePage("../data/temp/"+sortedTable->tableName + "_Page" + to_string(i));
+        }
+        Cursor c1=Cursor(sortedTable->tableName,0);
+        vector<Prop*> v3;
+        vector<int> row2=c1.getNext();
+        cout<<"kbdeig\n";
+        cout<<"kbdeig\n";
+        while(!row2.empty()){
+            if(v3.empty() || v3[0]->id!=row2[colindg]){
+                if(!v3.empty()){
+                int z5=0,z6=0;
+                switch (parsedQuery.groupAggregateType1)
+                {
+                case SUM:
+                    z5=v3[0]->sum;
+                    break;
+                case COUNT:
+                    z5=v3[0]->count;
+                    break;
+                case AVG:
+                    z5=v3[0]->avg;
+                    break;
+                case MIN:
+                    z5=v3[0]->min;
+                    break;
+                case MAX:
+                    z5=v3[0]->max;
+                    break;
+                default:
+                    break;
+                }
+                switch (parsedQuery.groupAggregateType2)
+                {
+                case SUM:
+                    z6=v3[0]->sum1;
+                    break;
+                case COUNT:
+                    z6=v3[0]->count1;
+                    break;
+                case AVG:
+                    z6=v3[0]->avg1;
+                    break;
+                case MIN:
+                    z6=v3[0]->min1;
+                    break;
+                case MAX:
+                    z6=v3[0]->max1;
+                    break;
+                default:
+                    break;
+                }
+                if(evaluateBinOp(z5,o1,parsedQuery.groupBinaryOperator)){
+                    cout<<z5<<" "<<"CFR"<<'\n';
+                    vector<int> k3={v3[0]->id,z6};
+                    groupTable->writeRow(k3);
+                }
+                v3.pop_back();
+            }
+                
+                Prop* z3=new Prop(row2[colindg],row2[colindg2],row2[colindg3]);
+                v3.push_back(z3);
+            }
+            else{
+                v3[0]->sum+=row2[colindg2];
+                v3[0]->count+=1;
+                v3[0]->min=min(v3[0]->min,row2[colindg2]);
+                v3[0]->max=max(v3[0]->max,row2[colindg2]);
+                v3[0]->avg=(v3[0]->sum)/(v3[0]->count);
+                //
+                v3[0]->sum1+=row2[colindg3];
+                v3[0]->count1+=1;
+                v3[0]->min1=min(v3[0]->min1,row2[colindg3]);
+                v3[0]->max1=max(v3[0]->max1,row2[colindg3]);
+                v3[0]->avg1=(v3[0]->sum1)/(v3[0]->count1);
+            }
+            row2=c1.getNext();
+        }
+    groupTable->blockify();
+    tableCatalogue.insertTable(groupTable);
+    tableCatalogue.deleteTable(sortedTable->tableName);
     printf("Group by executed\n");
     return;
 }
