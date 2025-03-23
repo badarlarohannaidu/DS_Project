@@ -33,6 +33,8 @@ bool syntacticParse()
         return syntacticParseCHECKANTISYM();
     else if(possibleQueryType == "SOURCE")
         return syntacticParseSOURCE();
+    else if (possibleQueryType == "SORT")
+        return syntacticParseSORT();
     else
     {
         string resultantRelationName = possibleQueryType;
@@ -52,8 +54,6 @@ bool syntacticParse()
             return syntacticParseCROSS();
         else if (possibleQueryType == "DISTINCT")
             return syntacticParseDISTINCT();
-        else if (possibleQueryType == "SORT")
-            return syntacticParseSORT();
         else if (possibleQueryType == "ORDER")
             return syntacticParseORDER();
         else if (possibleQueryType == "GROUP")

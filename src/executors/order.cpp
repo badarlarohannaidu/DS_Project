@@ -49,20 +49,20 @@ bool semanticParseORDER(){
 
     return true;
 }
-int colind;
+int colinds;
 static bool orderComparator(vector<int> a, vector<int> b) {
             if (parsedQuery.sortingStrategy==ASC){
-                cout<<colind<<"\n";
-                return a[colind] < b[colind];}
+                cout<<colinds<<"\n";
+                return a[colinds] < b[colinds];}
             else if (parsedQuery.sortingStrategy==DESC){
-                return a[colind] > b[colind];}
+                return a[colinds] > b[colinds];}
 }
 struct OrderComparator1 {
     bool operator()(const pair<vector<int>,int>& a, const pair<vector<int>,int>& b) const {
         if (parsedQuery.sortingStrategy == ASC) {
-            return a.first[colind] > b.first[colind];  // Min-heap for ASC
+            return a.first[colinds] > b.first[colinds];  // Min-heap for ASC
         } else {
-            return a.first[colind] < b.first[colind];  // Max-heap for DESC
+            return a.first[colinds] < b.first[colinds];  // Max-heap for DESC
         }
     }
 };
@@ -79,7 +79,7 @@ void executeORDER(){
     }
     sortedTable->blockify();
     tableCatalogue.insertTable(sortedTable);
-    colind=sortedTable->getColumnIndex(parsedQuery.orderColumnName);
+    colinds=sortedTable->getColumnIndex(parsedQuery.orderColumnName);
     int count=0;
     Cursor cursor1=sortedTable->getCursor();
     int ind=0;

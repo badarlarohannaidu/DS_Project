@@ -113,6 +113,8 @@ public:
     string sortResultRelationName = "";
     string sortColumnName = "";
     string sortRelationName = "";
+    vector<string> sortColumns;
+    vector<SortingStrategy> sortStrategy;
 
     string orderResultRelationName = "";
     string orderRelationName = "";
