@@ -114,7 +114,7 @@ static bool groupComparator(vector<int> a, vector<int> b) {
 }
 struct groupComparator1 {
     bool operator()(const pair<vector<int>,int>& a, const pair<vector<int>,int>& b) const {
-            return a.first[colindg] < b.first[colindg];  // Min-heap for ASC
+            return a.first[colindg] > b.first[colindg];  // Min-heap for ASC
     }
 };
 class Prop{

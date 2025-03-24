@@ -82,9 +82,9 @@ struct sortComparator1 {
         for(int i=0;i<colind.size();i++){
             if(a.first[colind[i]]!=b.first[colind[i]]){
         if (parsedQuery.sortStrategy[i] == ASC) {
-            return a.first[colind[i]] < b.first[colind[i]];  // Min-heap for ASC
+            return a.first[colind[i]] > b.first[colind[i]];  // Min-heap for ASC
         } else  if (parsedQuery.sortStrategy[i] == DESC) {
-            return a.first[colind[i]] > b.first[colind[i]];  // Max-heap for DESC
+            return a.first[colind[i]] < b.first[colind[i]];  // Max-heap for DESC
             }
         }
         }
@@ -135,12 +135,16 @@ void executeSORT(){
     priority_queue<pair<vector<int>,int>,vector<pair<vector<int>,int>>,sortComparator1> pq;
     vector<vector<int>> v1;
     for(int i=0;i<pg;i++){
-        pq.push({pageCursor[i].getNext(),i});
+        vector<int> row3=pageCursor[i].getNext();
+        cout<<row3[0]<<"\n";
+        pq.push({row3,i});
+        cout<<(pq.top()).first[0]<<"\n";
     }
     count=0;
     int pg1=0;
     while(!pq.empty()){
         pair<vector<int>,int> pp=pq.top();
+        // cout<<pp.first[0]<<"\n";
         pq.pop();
         arr[pp.second]+=1;
         v1.push_back(pp.first);
@@ -173,7 +177,7 @@ void executeSORT(){
             
         ofstream fout("../data/temp/"+table->tableName+"_Temporary_"+to_string(pg1), ios::trunc);
                 for (int rowCounter = 0; rowCounter < v1.size(); rowCounter++)
-                { cout<<v[rowCounter][0]<<"\n";
+                { 
                     for (int columnCounter = 0; columnCounter < v1[rowCounter].size(); columnCounter++)
                     {   if (columnCounter != 0)
                             fout << " ";
@@ -201,5 +205,6 @@ void executeSORT(){
                 bufferManager.deletePage("../data/temp/"+table->tableName + "_Page" + to_string(i));
     
             }
+    colind.clear();
     return;
 }

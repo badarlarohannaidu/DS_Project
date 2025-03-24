@@ -121,6 +121,8 @@ void ParsedQuery::clear()
     this->sortResultRelationName = "";
     this->sortColumnName = "";
     this->sortRelationName = "";
+    this->sortColumns.clear();
+    this->sortStrategy.clear();
 
     this->orderResultRelationName = "";
     this->orderColumnName = "";
