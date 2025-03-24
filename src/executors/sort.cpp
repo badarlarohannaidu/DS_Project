@@ -126,25 +126,33 @@ void executeSORT(){
         v.clear();
         pg+=1;
     }
+    int mergiters = ceil(log((int)table->blockCount) / log(9));
+    // // K-way merge
+
+
+
+
+    int K = 9;
+    for(int i1=1;i1<=mergiters;i1++){
+    count=0;
+    int pg1=0;
+    int sz=pow(K,i1);
+    int nsz=sz/K;
+
+    for(int i2=0;i2<pg;i2+=sz){
     vector<Cursor> pageCursor;
-    int arr[pg];
-    for(int i=0;i<pg;i++){
+    map<int,int> arr;
+    for(int i=i2;i<min(i2+sz,pg);i+=nsz){
         pageCursor.push_back(Cursor(table->tableName,i));
         arr[i]=0;
     }
     priority_queue<pair<vector<int>,int>,vector<pair<vector<int>,int>>,sortComparator1> pq;
     vector<vector<int>> v1;
-    for(int i=0;i<pg;i++){
-        vector<int> row3=pageCursor[i].getNext();
-        cout<<row3[0]<<"\n";
-        pq.push({row3,i});
-        cout<<(pq.top()).first[0]<<"\n";
+    for(int i=0;i<pageCursor.size();i++){
+        pq.push({pageCursor[i].getNext(),i});
     }
-    count=0;
-    int pg1=0;
     while(!pq.empty()){
         pair<vector<int>,int> pp=pq.top();
-        // cout<<pp.first[0]<<"\n";
         pq.pop();
         arr[pp.second]+=1;
         v1.push_back(pp.first);
@@ -167,44 +175,45 @@ void executeSORT(){
         }
 
 
-        if(arr[pp.second]!=table->maxRowsPerBlock){
+        if(arr[pp.second]!=(nsz)*table->maxRowsPerBlock){
             vector<int> row1=pageCursor[pp.second].getNext();
             if(!row1.empty()){
             pq.push({row1,pp.second});}
-        }   
+        }
     }
     if(v1.size()>0){
-            
-        ofstream fout("../data/temp/"+table->tableName+"_Temporary_"+to_string(pg1), ios::trunc);
-                for (int rowCounter = 0; rowCounter < v1.size(); rowCounter++)
-                { 
-                    for (int columnCounter = 0; columnCounter < v1[rowCounter].size(); columnCounter++)
-                    {   if (columnCounter != 0)
-                            fout << " ";
-                        fout << v1[rowCounter][columnCounter];
-                    }
-                    fout << endl;
+    ofstream fout("../data/temp/"+table->tableName+"_Temporary_"+to_string(pg1), ios::trunc);
+            for (int rowCounter = 0; rowCounter < v1.size(); rowCounter++)
+            {
+                for (int columnCounter = 0; columnCounter < v1[rowCounter].size(); columnCounter++)
+                {   if (columnCounter != 0)
+                        fout << " ";
+                    fout << v1[rowCounter][columnCounter];
                 }
-                fout.close();
-                count=0;
-                pg1+=1;
-                v1.clear();
+                fout << endl;
             }
-            for(int i=0;i<pg1;i++){
-                std::string temp_file ="../data/temp/"+ table->tableName+"_Temporary_"+to_string(i);
-                std::string destination_file = "../data/temp/"+table->tableName+"_Page"+to_string(i);
-    
-                // Delete the destination file if it exists
-                if (std::filesystem::exists(destination_file)) {
-                    std::filesystem::remove(destination_file);
-                }
-    
-                // Rename the temporary file to the destination file
-                std::filesystem::rename(temp_file, destination_file);
-    
-                bufferManager.deletePage("../data/temp/"+table->tableName + "_Page" + to_string(i));
-    
+            fout.close();
+            count=0;
+            pg1+=1;
+            v1.clear();
+        }
+        for(int i=i2;i<pg1;i++){
+            std::string temp_file ="../data/temp/"+ table->tableName+"_Temporary_"+to_string(i);
+            std::string destination_file = "../data/temp/"+table->tableName+"_Page"+to_string(i);
+
+            // Delete the destination file if it exists
+            if (std::filesystem::exists(destination_file)) {
+                std::filesystem::remove(destination_file);
             }
+
+            // Rename the temporary file to the destination file
+            std::filesystem::rename(temp_file, destination_file);
+
+            bufferManager.deletePage("../data/temp/"+table->tableName + "_Page" + to_string(i));
+
+        }
+    }
+    }
     colind.clear();
     return;
 }

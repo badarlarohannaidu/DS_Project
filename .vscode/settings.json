@@ -6,6 +6,7 @@
         "*.tcc": "cpp",
         "chrono": "cpp",
         "fstream": "cpp",
-        "sstream": "cpp"
+        "sstream": "cpp",
+        "numeric": "cpp"
     }
 }

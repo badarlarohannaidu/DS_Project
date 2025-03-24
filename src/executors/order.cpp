@@ -52,7 +52,6 @@ bool semanticParseORDER(){
 int colinds;
 static bool orderComparator(vector<int> a, vector<int> b) {
             if (parsedQuery.sortingStrategy==ASC){
-                cout<<colinds<<"\n";
                 return a[colinds] < b[colinds];}
             else if (parsedQuery.sortingStrategy==DESC){
                 return a[colinds] > b[colinds];}
@@ -103,32 +102,39 @@ void executeORDER(){
     }
     if (v.size() > 0) {
         sort(v.begin(), v.end(), orderComparator);
-        for(int i=0;i<v.size();i++){
-            cout<<v[i][0]<<"\n";
-        }
         bufferManager.writePage(sortedTable->tableName, pg, v, count);
         bufferManager.deletePage("../data/temp/"+sortedTable->tableName + "_Page" + to_string(pg));
         count = 0;
         v.clear();
         pg+=1;
     }
-    // int mergiters = ceil(log((int)sortedTable->blockCount) / log((int)BLOCK_COUNT - 1));
+
+
+    int mergiters = ceil(log((int)sortedTable->blockCount) / log(9));
     // // K-way merge
-    // int K = BLOCK_COUNT-1;
+
+
+
+
+    int K = 9;
+    for(int i1=1;i1<=mergiters;i1++){
+    count=0;
+    int pg1=0;
+    int sz=pow(K,i1);
+    int nsz=sz/K;
+
+    for(int i2=0;i2<pg;i2+=sz){
     vector<Cursor> pageCursor;
-    int arr[pg];
-    for(int i=0;i<pg;i++){
-        cout<<"HI\n";
+    map<int,int> arr;
+    for(int i=i2;i<min(i2+sz,pg);i+=nsz){
         pageCursor.push_back(Cursor(sortedTable->tableName,i));
         arr[i]=0;
     }
     priority_queue<pair<vector<int>,int>,vector<pair<vector<int>,int>>,OrderComparator1> pq;
     vector<vector<int>> v1;
-    for(int i=0;i<pg;i++){
+    for(int i=0;i<pageCursor.size();i++){
         pq.push({pageCursor[i].getNext(),i});
     }
-    count=0;
-    int pg1=0;
     while(!pq.empty()){
         pair<vector<int>,int> pp=pq.top();
         pq.pop();
@@ -153,7 +159,7 @@ void executeORDER(){
         }
 
 
-        if(arr[pp.second]!=sortedTable->maxRowsPerBlock){
+        if(arr[pp.second]!=(nsz)*sortedTable->maxRowsPerBlock){
             vector<int> row1=pageCursor[pp.second].getNext();
             if(!row1.empty()){
             pq.push({row1,pp.second});}
@@ -175,7 +181,7 @@ void executeORDER(){
             pg1+=1;
             v1.clear();
         }
-        for(int i=0;i<pg1;i++){
+        for(int i=i2;i<pg1;i++){
             std::string temp_file ="../data/temp/"+ sortedTable->tableName+"_Temporary_"+to_string(i);
             std::string destination_file = "../data/temp/"+sortedTable->tableName+"_Page"+to_string(i);
 
@@ -190,6 +196,8 @@ void executeORDER(){
             bufferManager.deletePage("../data/temp/"+sortedTable->tableName + "_Page" + to_string(i));
 
         }
+    }
+    }
     
     return;
 }
