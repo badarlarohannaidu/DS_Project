@@ -133,7 +133,7 @@ class Prop{
     public:
         Prop(long int z,long long int k,long long int k2) : 
             id(z), sum(k), count(1), avg(k), min(k), max(k),
-            sum1(k2), count1(k2), avg1(k2), min1(k2), max1(k2) {} ;
+            sum1(k2), count1(1), avg1(k2), min1(k2), max1(k2) {} ;
 };
 void executeGROUP(){
     logger.log("executeGROUP");
