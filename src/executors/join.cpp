@@ -6,7 +6,7 @@
 bool syntacticParseJOIN()
 {
     logger.log("syntacticParseJOIN");
-    if (tokenizedQuery.size() != 9 || tokenizedQuery[5] != "ON")
+    if (tokenizedQuery.size() != 8 || tokenizedQuery[5] != "ON")
     {
         cout << "SYNTAC ERROR" << endl;
         return false;
@@ -16,26 +16,26 @@ bool syntacticParseJOIN()
     parsedQuery.joinFirstRelationName = tokenizedQuery[3];
     parsedQuery.joinSecondRelationName = tokenizedQuery[4];
     parsedQuery.joinFirstColumnName = tokenizedQuery[6];
-    parsedQuery.joinSecondColumnName = tokenizedQuery[8];
+    parsedQuery.joinSecondColumnName = tokenizedQuery[7];
 
-    string binaryOperator = tokenizedQuery[7];
-    if (binaryOperator == "<")
-        parsedQuery.joinBinaryOperator = LESS_THAN;
-    else if (binaryOperator == ">")
-        parsedQuery.joinBinaryOperator = GREATER_THAN;
-    else if (binaryOperator == ">=" || binaryOperator == "=>")
-        parsedQuery.joinBinaryOperator = GEQ;
-    else if (binaryOperator == "<=" || binaryOperator == "=<")
-        parsedQuery.joinBinaryOperator = LEQ;
-    else if (binaryOperator == "==")
-        parsedQuery.joinBinaryOperator = EQUAL;
-    else if (binaryOperator == "!=")
-        parsedQuery.joinBinaryOperator = NOT_EQUAL;
-    else
-    {
-        cout << "SYNTAX ERROR" << endl;
-        return false;
-    }
+    // if (binaryOperator == "<")
+    //     parsedQuery.joinBinaryOperator = LESS_THAN;
+    // else if (binaryOperator == ">")
+    //     parsedQuery.joinBinaryOperator = GREATER_THAN;
+    // else if (binaryOperator == ">=" || binaryOperator == "=>")
+    //     parsedQuery.joinBinaryOperator = GEQ;
+    // else if (binaryOperator == "<=" || binaryOperator == "=<")
+    //     parsedQuery.joinBinaryOperator = LEQ;
+    // else if (binaryOperator == "==")
+    //     parsedQuery.joinBinaryOperator = EQUAL;
+    // else if (binaryOperator == "!=")
+    //     parsedQuery.joinBinaryOperator = NOT_EQUAL;
+    // else
+    // {
+    //     cout << "SYNTAX ERROR" << endl;
+    //     return false;
+    // }
+    parsedQuery.joinBinaryOperator = EQUAL;
     return true;
 }
 
@@ -78,16 +78,9 @@ void executeJOIN()
                                            : table1->getColumnIndex(parsedQuery.joinFirstColumnName);
 
     vector<string> rescol;
-    if (isTable1Smaller)
-    {
         rescol.insert(rescol.end(), table1->columns.begin(), table1->columns.end());
         rescol.insert(rescol.end(), table2->columns.begin(), table2->columns.end());
-    }
-    else
-    {
-        rescol.insert(rescol.end(), table2->columns.begin(), table2->columns.end());
-        rescol.insert(rescol.end(), table1->columns.begin(), table1->columns.end());
-    }
+    
     Table* restable = new Table(parsedQuery.joinResultRelationName, rescol);
 
     unordered_map<int, vector<vector<int>>> hashTable;
@@ -97,33 +90,43 @@ void executeJOIN()
     while (!smallerRow.empty())
     {
         int hashKey = smallerRow[smallerTableIndex];
-        hashTable[hashKey].push_back(smallerRow);
+        hashTable[hashKey%9].push_back(smallerRow);
         smallerRow = smallerCursor.getNext();
     }
-
-    Cursor largerCursor = isTable1Smaller ? table2->getCursor() : table1->getCursor();
+    parsedQuery.orderResultRelationName = "TEMPORARY";
+    if(isTable1Smaller){
+    parsedQuery.orderRelationName = parsedQuery.joinSecondRelationName;
+    parsedQuery.orderColumnName = parsedQuery.joinSecondColumnName;;
+    }
+    else{
+        parsedQuery.orderRelationName = parsedQuery.joinFirstRelationName;
+        parsedQuery.orderColumnName = parsedQuery.joinFirstColumnName;;
+    }
+    parsedQuery.sortingStrategy = ASC;
+    executeORDER();
+    Table* table3=tableCatalogue.getTable("TEMPORARY");
+    Cursor largerCursor = table3->getCursor();
     vector<int> largerRow = largerCursor.getNext();
     vector<int> resrow;
     resrow.reserve(restable->columnCount);
 
     while (!largerRow.empty())
     {
-        int hashKey = largerRow[largerTableIndex];
+        int hashKey = largerRow[largerTableIndex]%9;
         if (hashTable.find(hashKey) != hashTable.end())
         {
             for (const auto& matchingRow : hashTable[hashKey])
-            {
-                if (isTable1Smaller)
-                {
+            {   if(largerRow[largerTableIndex]==matchingRow[smallerTableIndex]){
+                if(isTable1Smaller){
                     resrow = matchingRow;
                     resrow.insert(resrow.end(), largerRow.begin(), largerRow.end());
                 }
-                else
-                {
+                else{
                     resrow = largerRow;
                     resrow.insert(resrow.end(), matchingRow.begin(), matchingRow.end());
                 }
                 restable->writeRow<int>(resrow);
+            }
             }
         }
         largerRow = largerCursor.getNext();
@@ -131,5 +134,6 @@ void executeJOIN()
 
     restable->blockify();
     tableCatalogue.insertTable(restable);
+    tableCatalogue.deleteTable("TEMPORARY");
     return;
 }
