@@ -77,21 +77,34 @@ void executeJOIN()
     int largerTableIndex = isTable1Smaller ? table2->getColumnIndex(parsedQuery.joinSecondColumnName)
                                            : table1->getColumnIndex(parsedQuery.joinFirstColumnName);
 
+    int mxrws=isTable1Smaller ? table1->maxRowsPerBlock
+                    : table2->maxRowsPerBlock;                                         
     vector<string> rescol;
         rescol.insert(rescol.end(), table1->columns.begin(), table1->columns.end());
         rescol.insert(rescol.end(), table2->columns.begin(), table2->columns.end());
     
     Table* restable = new Table(parsedQuery.joinResultRelationName, rescol);
-
+    int K=4;
+    int pg;
+    if(isTable1Smaller){
+        pg=ceil((double)table1->rowCount/(double)table1->maxRowsPerBlock);
+    }
+    else{
+        pg=ceil((double)table2->rowCount/(double)table2->maxRowsPerBlock);
+    }
+    for(int i1=0;i1<pg;i1+=K){
     unordered_map<int, vector<vector<int>>> hashTable;
-
-    Cursor smallerCursor = isTable1Smaller ? table1->getCursor() : table2->getCursor();
+    Cursor smallerCursor = isTable1Smaller ? Cursor(table1->tableName,i1) : Cursor(table2->tableName,i1);
     vector<int> smallerRow = smallerCursor.getNext();
+    int u1=0;
     while (!smallerRow.empty())
-    {
+    {   if(u1==K*mxrws){
+        break;
+        }
         int hashKey = smallerRow[smallerTableIndex];
-        hashTable[hashKey%9].push_back(smallerRow);
+        hashTable[hashKey%3].push_back(smallerRow);
         smallerRow = smallerCursor.getNext();
+        u1+=1;
     }
     parsedQuery.orderResultRelationName = "TEMPORARY";
     if(isTable1Smaller){
@@ -112,7 +125,7 @@ void executeJOIN()
 
     while (!largerRow.empty())
     {
-        int hashKey = largerRow[largerTableIndex]%9;
+        int hashKey = largerRow[largerTableIndex]%3;
         if (hashTable.find(hashKey) != hashTable.end())
         {
             for (const auto& matchingRow : hashTable[hashKey])
@@ -131,9 +144,18 @@ void executeJOIN()
         }
         largerRow = largerCursor.getNext();
     }
-
+    tableCatalogue.deleteTable("TEMPORARY");
+}
     restable->blockify();
     tableCatalogue.insertTable(restable);
-    tableCatalogue.deleteTable("TEMPORARY");
+    parsedQuery.sortRelationName=restable->tableName;
+    parsedQuery.sortStrategy.push_back(ASC);
+    if(isTable1Smaller){
+    parsedQuery.sortColumns.push_back(restable->columns[smallerTableIndex]);
+    }
+    else{
+        parsedQuery.sortColumns.push_back(restable->columns[largerTableIndex]);
+    }
+    executeSORT();
     return;
 }
