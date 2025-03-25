@@ -20,7 +20,7 @@ bool syntacticParseSORT(){
         }
     }
     if(tokenizedQuery[2]!="BY"){
-        cout<<"SYNATX ERROR 1"<<endl;
+        cout<<"SYNATX ERROR"<<endl;
         return false;
     }
     parsedQuery.queryType = SORT;
@@ -42,7 +42,7 @@ bool syntacticParseSORT(){
         else if(sortingStrategy[i] == "DESC")
             parsedQuery.sortStrategy.push_back(DESC);
         else{
-            cout<<"SYNTAX ERROR 2"<<endl;
+            cout<<"SYNTAX ERROR"<<endl;
             return false;
         }   
     }

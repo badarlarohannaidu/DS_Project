@@ -67,7 +67,6 @@ struct OrderComparator1 {
 };
 void executeORDER(){
     logger.log("executeORDER");
-    printf("Order by executed\n");
     Table* table = tableCatalogue.getTable(parsedQuery.orderRelationName);
     Table *sortedTable = new Table(parsedQuery.orderResultRelationName, table->columns); 
     Cursor cursor = table->getCursor();

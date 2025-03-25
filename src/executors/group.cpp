@@ -73,7 +73,6 @@ bool syntacticParseGROUP(){
         cout<<"SYNTAX ERROR"<<endl;
         return false;
     }
-    cout<<tokenizedQuery[11]<<'\n';
     o1=stoi(tokenizedQuery[11]);
     return true;
 }
@@ -152,7 +151,6 @@ void executeGROUP(){
     int colindg3=sortedTable->getColumnIndex(parsedQuery.groupColumn3Name);
     Table *groupTable = new Table(parsedQuery.groupResultRelationName,{table->columns[colindg],tokenizedQuery[13]+table->columns[colindg3]});
     Cursor cursor1=sortedTable->getCursor();
-    cout<<"ejh\n";
     int ind=0;
     int count=0;
     vector<vector<int>> v;
@@ -173,19 +171,14 @@ void executeGROUP(){
             pg+=1;
         }
     }
-    cout<<"ejh\n";
     if (v.size() > 0) {
         sort(v.begin(), v.end(), groupComparator);
-        for(int i=0;i<v.size();i++){
-            cout<<v[i][0]<<"\n";
-        }
         bufferManager.writePage(sortedTable->tableName, pg, v, count);
         bufferManager.deletePage("../data/temp/"+sortedTable->tableName + "_Page" + to_string(pg));
         count = 0;
         v.clear();
         pg+=1;
     }
-    cout<<"ejh\n";
     int mergiters = ceil(log((int)sortedTable->blockCount) / log(9));
     // // K-way merge
 
@@ -277,8 +270,6 @@ void executeGROUP(){
         Cursor c1=Cursor(sortedTable->tableName,0);
         vector<Prop*> v3;
         vector<int> row2=c1.getNext();
-        cout<<"kbdeig\n";
-        cout<<"kbdeig\n";
         while(!row2.empty()){
             if(v3.empty() || v3[0]->id!=row2[colindg]){
                 if(!v3.empty()){
@@ -324,7 +315,6 @@ void executeGROUP(){
                     break;
                 }
                 if(evaluateBinOp(z5,o1,parsedQuery.groupBinaryOperator)){
-                    cout<<z5<<" "<<"CFR"<<'\n';
                     vector<long long int> k3={v3[0]->id,z6};
                     groupTable->writeRow(k3);
                 }
@@ -352,6 +342,5 @@ void executeGROUP(){
     groupTable->blockify();
     tableCatalogue.insertTable(groupTable);
     tableCatalogue.deleteTable(sortedTable->tableName);
-    printf("Group by executed\n");
     return;
 }
