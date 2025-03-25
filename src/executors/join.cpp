@@ -84,7 +84,7 @@ void executeJOIN()
         rescol.insert(rescol.end(), table2->columns.begin(), table2->columns.end());
     
     Table* restable = new Table(parsedQuery.joinResultRelationName, rescol);
-    int K=4;
+    int K=9;
     int pg;
     if(isTable1Smaller){
         pg=ceil((double)table1->rowCount/(double)table1->maxRowsPerBlock);
@@ -102,7 +102,7 @@ void executeJOIN()
         break;
         }
         int hashKey = smallerRow[smallerTableIndex];
-        hashTable[hashKey%3].push_back(smallerRow);
+        hashTable[hashKey%7].push_back(smallerRow);
         smallerRow = smallerCursor.getNext();
         u1+=1;
     }
@@ -125,7 +125,7 @@ void executeJOIN()
 
     while (!largerRow.empty())
     {
-        int hashKey = largerRow[largerTableIndex]%3;
+        int hashKey = largerRow[largerTableIndex]%7;
         if (hashTable.find(hashKey) != hashTable.end())
         {
             for (const auto& matchingRow : hashTable[hashKey])
