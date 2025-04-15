@@ -21,6 +21,10 @@ void executeCHECKANTISYM();
 void executeSOURCE();
 void executeORDER();
 void executeGROUP();
+void executeSEARCH();
+void executeINSERT();
+void executeUPDATE();
+void executeDELETE();
 
 
 bool evaluateBinOp(int value1, int value2, BinaryOperator binaryOperator);

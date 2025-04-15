@@ -21,3 +21,7 @@ bool semanticParseCROSSTRANSPOSE();
 bool semanticParseCHECKANTISYM();
 bool semanticParseORDER();
 bool semanticParseGROUP();
+bool semanticParseSEARCH();
+bool semanticParseINSERT();
+bool semanticParseUPDATE();
+bool semanticParseDELETE();

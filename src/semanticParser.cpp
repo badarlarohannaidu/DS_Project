@@ -22,6 +22,10 @@ bool semanticParse(){
         case CHECKANTISYM: return semanticParseCHECKANTISYM();
         case ORDER: return semanticParseORDER();
         case GROUP: return semanticParseGROUP();
+        case SEARCH: return semanticParseSEARCH();
+        case INSERT: return semanticParseINSERT();
+        case UPDATE: return semanticParseUPDATE();
+        case DELETE: return semanticParseDELETE();
         default: cout<<"SEMANTIC ERROR"<<endl;
     }
 

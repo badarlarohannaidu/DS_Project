@@ -35,6 +35,12 @@ bool syntacticParse()
         return syntacticParseSOURCE();
     else if (possibleQueryType == "SORT")
         return syntacticParseSORT();
+    else if (possibleQueryType == "INSERT")
+        return syntacticParseINSERT();
+    else if (possibleQueryType == "UPDATE")
+        return syntacticParseUPDATE();
+    else if (possibleQueryType == "DELETE")
+        return syntacticParseDELETE();
     else
     {
         string resultantRelationName = possibleQueryType;
@@ -58,6 +64,8 @@ bool syntacticParse()
             return syntacticParseORDER();
         else if (possibleQueryType == "GROUP")
             return syntacticParseGROUP();
+        else if (possibleQueryType == "SEARCH")
+            return syntacticParseSEARCH();
         {
             cout << "SYNTAX ERROR" << endl;
             return false;
@@ -137,6 +145,28 @@ void ParsedQuery::clear()
     this->groupAggregateType1 = NO_AGGREGATE_CLAUSE;
     this->groupAggregateType2 = NO_AGGREGATE_CLAUSE;
 
+    this->searchType = NO_SELECT_CLAUSE;
+    this->searchBinaryOperator = NO_BINOP_CLAUSE;
+    this->searchResultRelationName = "";
+    this->searchRelationName = "";
+    this->searchFirstColumnName = "";
+    this->searchSecondColumnName = "";
+    this->searchIntLiteral = 0;
+
+    this->updateType = NO_SELECT_CLAUSE;
+    this->updateBinaryOperator = NO_BINOP_CLAUSE;
+    this->updateFirstColumnName = "";
+    this->updateSecondColumnName = "";
+    this->updateLastColumnName = "";
+    this->updateRelationName = "";
+    this->updateIntLiteral = 0;
+
+    this->deleteType = NO_SELECT_CLAUSE;
+    this->deleteBinaryOperator = NO_BINOP_CLAUSE;
+    this->deleteFirstColumnName = "";
+    this->deleteSecondColumnName = "";
+    this->deleteRelationName = "";
+    this->deleteIntLiteral = 0;
 
     this->sourceFileName = "";
 }

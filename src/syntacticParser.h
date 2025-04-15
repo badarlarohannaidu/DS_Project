@@ -23,6 +23,10 @@ enum QueryType
     CHECKANTISYM,
     ORDER,
     GROUP,
+    SEARCH,
+    INSERT,
+    UPDATE,
+    DELETE,
     UNDETERMINED
 };
 
@@ -129,6 +133,28 @@ public:
     string groupColumn2Name = "";
     string groupColumn3Name = "";
 
+    SelectType searchType = NO_SELECT_CLAUSE;
+    BinaryOperator searchBinaryOperator = NO_BINOP_CLAUSE;
+    string searchResultRelationName = "";
+    string searchRelationName = "";
+    string searchFirstColumnName = "";
+    string searchSecondColumnName = "";
+    int searchIntLiteral = 0;
+
+    SelectType updateType = NO_SELECT_CLAUSE;
+    BinaryOperator updateBinaryOperator = NO_BINOP_CLAUSE;
+    string updateRelationName = "";
+    string updateFirstColumnName = "";
+    string updateSecondColumnName = "";
+    string updateLastColumnName = "";
+    int updateIntLiteral = 0;
+
+    SelectType deleteType = NO_SELECT_CLAUSE;
+    BinaryOperator deleteBinaryOperator = NO_BINOP_CLAUSE;
+    string deleteRelationName = "";
+    string deleteFirstColumnName = "";
+    string deleteSecondColumnName = "";
+    int deleteIntLiteral = 0;
 
     string sourceFileName = "";
 
@@ -156,6 +182,10 @@ bool syntacticParseCROSSTRANSPOSE();
 bool syntacticParseCHECKANTISYM();
 bool syntacticParseORDER();
 bool syntacticParseGROUP();
+bool syntacticParseSEARCH();
+bool syntacticParseINSERT();
+bool syntacticParseUPDATE();
+bool syntacticParseDELETE();
 bool isFileExists(string tableName);
 bool isQueryFile(string fileName);
 

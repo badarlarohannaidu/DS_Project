@@ -22,6 +22,10 @@ void executeCommand(){
         case SOURCE: executeSOURCE(); break;
         case ORDER: executeORDER(); break;
         case GROUP: executeGROUP(); break;
+        case SEARCH: executeSEARCH(); break;
+        case INSERT: executeINSERT(); break;
+        case UPDATE: executeUPDATE(); break;
+        case DELETE: executeDELETE(); break;
 
         default: cout<<"PARSING ERROR"<<endl;
     }
