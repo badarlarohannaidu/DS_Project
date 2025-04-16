@@ -1,5 +1,5 @@
 #include "cursor.h"
-
+#include "bptree.h"
 
 /**
  * @brief The Table class holds all information related to a loaded table. It
@@ -27,7 +27,7 @@ public:
     bool indexed = false;
     string indexedColumn = "";
     IndexingStrategy indexingStrategy = NOTHING;
-    
+    vector<BPlusTree*> bptree; 
     bool extractColumnNames(string firstLine);
     bool blockify();
     void updateStatistics(vector<int> row);

@@ -65,10 +65,25 @@ void executeLOAD()
     logger.log("executeLOAD");
 
     Table *table = new Table(parsedQuery.loadRelationName);
+    
     if (table->load())
     {
         tableCatalogue.insertTable(table);
         cout << "Loaded Table. Column Count: " << table->columnCount << " Row Count: " << table->rowCount << endl;
+        for(int i=0;i<table->columnCount;i++){
+            table->bptree.push_back(new BPlusTree(10));
+            Cursor cursor=table->getCursor();
+            vector<int> row;
+            for (int rowCounter = 0; rowCounter < table->rowCount; rowCounter++)
+            {
+                row = cursor.getNext();
+                table->bptree[i]->insertkey(row[i],row);
+            }
+            
+        }
+
     }
+    table->bptree[1]->printTree();
+
     return;
 }
