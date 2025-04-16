@@ -145,28 +145,26 @@ void ParsedQuery::clear()
     this->groupAggregateType1 = NO_AGGREGATE_CLAUSE;
     this->groupAggregateType2 = NO_AGGREGATE_CLAUSE;
 
-    this->searchType = NO_SELECT_CLAUSE;
     this->searchBinaryOperator = NO_BINOP_CLAUSE;
     this->searchResultRelationName = "";
     this->searchRelationName = "";
     this->searchFirstColumnName = "";
-    this->searchSecondColumnName = "";
     this->searchIntLiteral = 0;
 
-    this->updateType = NO_SELECT_CLAUSE;
     this->updateBinaryOperator = NO_BINOP_CLAUSE;
     this->updateFirstColumnName = "";
-    this->updateSecondColumnName = "";
     this->updateLastColumnName = "";
     this->updateRelationName = "";
     this->updateIntLiteral = 0;
 
-    this->deleteType = NO_SELECT_CLAUSE;
     this->deleteBinaryOperator = NO_BINOP_CLAUSE;
     this->deleteFirstColumnName = "";
-    this->deleteSecondColumnName = "";
     this->deleteRelationName = "";
     this->deleteIntLiteral = 0;
+
+    this->insertRelationName = "";
+    this->insertColumnNames.clear();
+    this->insertValues.clear();
 
     this->sourceFileName = "";
 }

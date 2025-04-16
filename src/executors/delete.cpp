@@ -1,8 +1,8 @@
 #include "global.h"
 /**
  * @brief 
- * SYNTAX: DELETE FROM table_name WHERE column_name1 bin_op [column_name2 | int_literal]
- *            0     1     2         3          4        5               6 
+ * SYNTAX: DELETE FROM table_name WHERE column_name1 bin_op int_literal
+ *            0     1     2         3          4        5       6 
  */            
 bool syntacticParseDELETE()
 {
@@ -37,15 +37,13 @@ bool syntacticParseDELETE()
     regex numeric("[-]?[0-9]+");
     string secondArgument = tokenizedQuery[6];
     if (regex_match(secondArgument, numeric))
-    {
-        parsedQuery.deleteType = INT_LITERAL;
         parsedQuery.deleteIntLiteral = stoi(secondArgument);
-    }
     else
     {
-        parsedQuery.selectType = COLUMN;
-        parsedQuery.deleteSecondColumnName = secondArgument;
+        cout << "SYNTAX ERROR" << endl;
+        return false;
     }
+
     return true;
 }
 
@@ -65,14 +63,6 @@ bool semanticParseDELETE()
         return false;
     }
 
-    if (parsedQuery.selectType == COLUMN)
-    {
-        if (!tableCatalogue.isColumnFromTable(parsedQuery.deleteSecondColumnName, parsedQuery.deleteRelationName))
-        {
-            cout << "SEMANTIC ERROR: Column doesn't exist in relation" << endl;
-            return false;
-        }
-    }
     return true;
 }
 

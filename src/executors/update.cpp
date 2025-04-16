@@ -1,8 +1,8 @@
 #include "global.h"
 /**
  * @brief 
- * SYNTAX: UPDATE table_name WHERE column_name1 bin_op [column_name2 | int_literal]  SET col_name3 = value
- *            0         1     2         3          4                  5               6    7       8    9
+ * SYNTAX: UPDATE table_name WHERE column_name1 bin_op int_literal  SET col_name2 = value
+ *            0         1     2         3          4       5         6     7      8    9
  */            
 bool syntacticParseUPDATE()
 {
@@ -38,15 +38,13 @@ bool syntacticParseUPDATE()
     regex numeric("[-]?[0-9]+");
     string secondArgument = tokenizedQuery[5];
     if (regex_match(secondArgument, numeric))
-    {
-        parsedQuery.updateType = INT_LITERAL;
         parsedQuery.updateIntLiteral = stoi(secondArgument);
-    }
     else
     {
-        parsedQuery.selectType = COLUMN;
-        parsedQuery.updateSecondColumnName = secondArgument;
+        cout << "SYNTAX ERROR" << endl;
+        return false;
     }
+
     return true;
 }
 
@@ -72,14 +70,6 @@ bool semanticParseUPDATE()
         return false;
     }
 
-    if (parsedQuery.selectType == COLUMN)
-    {
-        if (!tableCatalogue.isColumnFromTable(parsedQuery.updateSecondColumnName, parsedQuery.updateRelationName))
-        {
-            cout << "SEMANTIC ERROR: Column doesn't exist in relation" << endl;
-            return false;
-        }
-    }
     return true;
 }
 
