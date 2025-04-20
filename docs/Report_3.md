@@ -299,3 +299,129 @@ Executes the `UPDATE` query by filtering rows using a B+ Tree and updating value
 - **In-Place Update**: Values are updated in the corresponding pages without recreating the table.
 - **Index Rebuild**: Only the updated column's index is rebuilt to maintain efficiency and integrity.
 - **Temp File Cleanup**: Ensures no stale pages are left in the temporary directory.
+
+# DELETE Command Implementation Report
+
+This document explains the implementation of the `DELETE` operation in the database engine, which removes rows from a table based on a specified condition.
+
+## Syntax
+
+DELETE FROM table_name WHERE column_name bin_op int_literal
+
+Where:
+- `table_name`: Target table from which rows will be deleted.
+- `column_name`: Column used in the filtering condition.
+- `bin_op`: Binary operator among `<`, `>`, `<=`, `>=`, `==`, `!=`.
+- `int_literal`: Integer value used for comparison.
+
+---
+## Components of Implementation
+
+The `DELETE` command is implemented in three primary stages:
+
+## 1. syntacticParseDELETE()
+
+### Purpose
+Validates the syntax of the `DELETE` query.
+
+### Process
+
+- Ensures token count is exactly 7 and checks the expected structure:  
+  `DELETE FROM <table_name> WHERE <column_name1> <bin_op> <int_literal>`
+- Parses:
+  - Table name
+  - Filter column
+  - Binary operator (`<`, `>`, `<=`, `>=`, `==`, `!=`)
+  - Integer literal for condition
+- Validates:
+  - Binary operator is one of the allowed operators.
+  - Integer literal is a valid number using regular expressions.
+
+### Data Structures Updated
+
+- `parsedQuery.deleteRelationName`
+- `parsedQuery.deleteFirstColumnName`
+- `parsedQuery.deleteBinaryOperator`
+- `parsedQuery.deleteIntLiteral`
+
+### Errors Handled
+
+- Incorrect token count or unexpected keyword positions
+- Unsupported binary operator
+- Non-integer literal
+
+---
+
+## 2. semanticParseDELETE()
+
+### Purpose
+Ensures that the referenced table and columns in the `DELETE` query exist in the catalog.
+
+### Process
+
+- Validates the existence of:
+  - The table in the catalog
+  - The column used in the `WHERE` clause
+
+### Data Structures Checked
+
+- `tableCatalogue` for table and column existence
+
+### Errors Handled
+
+- Non-existent table
+- Non-existent column in the context of the specified table
+
+---
+
+## 3. executeDELETE()
+
+### Purpose
+Executes the `DELETE` query by removing rows that satisfy the specified condition and compacting the remaining rows.
+
+### Process
+
+#### Row Evaluation & Filtering
+
+- Loads the table from `tableCatalogue`.
+- Gets the index of the filter column.
+- Iterates through all rows using a `Cursor`.
+- Evaluates condition on each row:
+  - If the row **does not satisfy** the condition:
+    - Retains and rewrites the row in the compacted space.
+  - If the row **satisfies** the condition:
+    - It is marked for deletion and skipped during compaction.
+
+#### Row Compaction
+
+- After filtering:
+  - Remaining rows are shifted to fill gaps.
+  - Pages are rewritten to ensure compactness.
+
+#### Cleanup
+
+- Deletes empty pages using `bufferManager.deletePage()` and removes metadata.
+- Updates:
+  - `rowCount`
+  - `blockCount`
+  - `rowsPerBlockCount` for accurate representation
+
+#### Index Rebuild
+
+- Clears B+ Tree indexes for all columns.
+- Rebuilds each column's index by re-inserting all remaining rows using a new `Cursor`.
+
+### Data Structures Updated
+
+- On-disk page storage (via `bufferManager`)
+- `table->rowCount`
+- `table->blockCount`
+- `table->rowsPerBlockCount`
+- All column-wise B+ Trees (`table->bptree[ind2]`)
+
+### Design Decisions
+
+- **In-Place Filtering and Compaction**: Rows are retained or deleted in the existing table structure without creating a new one.
+- **Page Management**: Ensures that unused pages are removed to maintain disk efficiency.
+- **Index Rebuilding**: All column indexes are cleared and rebuilt to maintain query integrity after deletions.
+- **Safe Cleanup**: Frees up empty blocks and ensures no dangling pages remain in the temp directory.
