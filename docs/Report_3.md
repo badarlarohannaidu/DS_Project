@@ -191,3 +191,111 @@ Performs the actual insertion of data into the table.
 - `Page`: Represents a page/block of rows.
 - `BPlusTree`: Used for indexing column values.
 - `bufferManager`: Manages in-memory pages and disk I/O.
+
+# UPDATE Command Implementation Report
+
+This document explains the implementation of the `UPDATE` operation in the database engine, enabling the modification of values in specific rows of a table based on a conditional filter.
+
+## Syntax
+UPDATE table_name WHERE column_name1 bin_op int_literal SET column_name2 = value
+
+Where:
+- `column_name1` is used to filter rows using a binary operator.
+- `column_name2` is the column whose value will be updated.
+- `bin_op` includes: `<`, `>`, `<=`, `>=`, `==`, `!=`.
+
+---
+## Components of Implementation
+
+The `UPDATE` command is implemented in three primary stages:
+
+### 1. `syntacticParseUPDATE()`
+
+**Purpose**  
+Validates the syntax of the `UPDATE` query.
+
+**Process**
+- Ensures token count is exactly 10 and checks the expected structure:
+  - `UPDATE <table_name> WHERE <column_name1> <bin_op> <int_literal> SET <column_name2> = <value>`
+- Parses:
+  - Table name
+  - Filter column
+  - Target column
+  - Binary operator (`<`, `>`, `<=`, `>=`, `==`, `!=`)
+  - Integer literal for condition
+  - Update value
+- Validates:
+  - Binary operator is one of the allowed operators.
+  - Integer literal and update value are valid integers using regular expressions.
+
+**Data Structures Updated**
+- `parsedQuery.updateRelationName`
+- `parsedQuery.updateFirstColumnName`
+- `parsedQuery.updateLastColumnName`
+- `parsedQuery.updateBinaryOperator`
+- `parsedQuery.updateIntLiteral`
+- `parsedQuery.updatevalue`
+
+**Errors Handled**
+- Incorrect token count or keyword positions
+- Unsupported binary operator
+- Non-integer literal or update value
+
+---
+
+### 2.`semanticParseUPDATE()`
+
+**Purpose**  
+Ensures that the referenced table and columns in the `UPDATE` query exist in the catalog.
+
+**Process**
+- Validates the existence of:
+  - The table name in the catalog
+  - The column used in the `WHERE` clause
+  - The column used in the `SET` clause
+
+**Data Structures Checked**
+- `tableCatalogue` for table and column existence
+
+**Errors Handled**
+- Non-existent table
+- Non-existent columns in the context of the table
+
+---
+
+### 3.`executeUPDATE()`
+
+**Purpose**  
+Executes the `UPDATE` query by filtering rows using a B+ Tree and updating values in-place.
+
+**Process**
+1. **Preparation**
+   - Loads the target table from `tableCatalogue`.
+   - Retrieves column indexes for the `WHERE` and `SET` columns.
+
+2. **Index-Based Row Filtering**
+   - Uses one of the following B+ Tree methods depending on the operator:
+     - `searchLessThanRange()`
+     - `searchkeyRange()`
+     - `searchGreaterThanRange()`
+   - Traverses leaf nodes to find rows matching the condition.
+
+3. **Value Update**
+   - Retrieves the relevant page using `bufferManager`.
+   - Updates the target column with the specified value.
+   - Writes the modified page back to disk.
+   - Deletes the page from the temp buffer if it exists.
+
+4. **Rebuild B+ Tree**
+   - Clears the B+ Tree for the updated column.
+   - Re-inserts updated values into the index using a cursor.
+
+**Data Structures Updated**
+- B+ Trees for the affected columns
+- On-disk page storage (via `bufferManager`)
+
+**Design Decisions**
+- **Efficient Filtering**: B+ Trees are used to narrow down rows quickly based on condition.
+- **In-Place Update**: Values are updated in the corresponding pages without recreating the table.
+- **Index Rebuild**: Only the updated column's index is rebuilt to maintain efficiency and integrity.
+- **Temp File Cleanup**: Ensures no stale pages are left in the temporary directory.
