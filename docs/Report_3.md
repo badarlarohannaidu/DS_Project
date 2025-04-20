@@ -427,3 +427,12 @@ Executes the `DELETE` query by removing rows that satisfy the specified conditio
 - **Page Management**: Ensures that unused pages are removed to maintain disk efficiency.
 - **Index Rebuilding**: All column indexes are cleared and rebuilt to maintain query integrity after deletions.
 - **Safe Cleanup**: Frees up empty blocks and ensures no dangling pages remain in the temp directory.
+
+
+## Contribution
+
+- Rohan(2022101072) - 
+- Bharath(2022101044) - 
+- Ranjan(2023900028) - 
+
+---
