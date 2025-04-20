@@ -184,7 +184,7 @@ Performs the actual insertion of data into the table.
 - Metadata tracking for rows per block and block count
 
 
-## Data Structures Involved
+**Design Decisions**
 
 - `parsedQuery`: Stores parsed query details.
 - `Table`: Represents an in-memory table with metadata and indexing.
