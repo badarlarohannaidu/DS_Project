@@ -430,13 +430,19 @@ Executes the `DELETE` query by removing rows that satisfy the specified conditio
 
 ## Index used: 
 
--B+ Tree is preferred over a primary index and a B Tree primarily due to its efficiency in range queries and its structure that enhances disk-based storage performance. Unlike a primary index that provides a single access point and is limited in flexibility, and a B Tree where data can be stored at internal nodes, the B+ Tree stores all actual data entries at the leaf level and maintains a linked list between leaves. This organization ensures that all data can be accessed sequentially and makes range-based queries faster and more efficient. Additionally, the internal nodes of a B+ Tree only store keys and serve purely as a navigation mechanism, which allows for higher fan-out and shallower trees, reducing disk I/O operations—a critical advantage in database systems.
+- B+ Tree is preferred over a primary index and a B Tree primarily due to its efficiency in range queries and its structure that enhances disk-based storage performance. Unlike a primary index that provides a single access point and is limited in flexibility, and a B Tree where data can be stored at internal nodes, the B+ Tree stores all actual data entries at the leaf level and maintains a linked list between leaves. This organization ensures that all data can be accessed sequentially and makes range-based queries faster and more efficient. Additionally, the internal nodes of a B+ Tree only store keys and serve purely as a navigation mechanism, which allows for higher fan-out and shallower trees, reducing disk I/O operations—a critical advantage in database systems.
 
--For delete we used primary index deleting because While updating btree, we have to change the indices in btree to accordingly, which takes a lot of time
+- For delete we used primary index deleting because While updating btree, we have to change the indices in btree to accordingly, which takes a lot of time
+
+
+---
 
 ## Assumptions:
--This codes might not work for generating empty tables.
--Bplus trees are not created for tables which are generated from phase 2.
+- This codes might not work for generating empty tables.
+- Bplus trees are not created for tables which are generated from phase 2.
+
+
+---
 
 ## Contribution
 
