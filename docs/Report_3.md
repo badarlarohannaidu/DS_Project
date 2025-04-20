@@ -83,3 +83,9 @@ This function performs the actual data filtering and result generation using B+ 
 - **Operator Logic**: Multiple operator cases are handled explicitly and carefully.
 - **Non-destructive Execution**: The original table is never modified. The result is always a new table.
 - **Reusability**: B+ Tree structure is reused for index building even in the result table.
+
+# INSERT Command implementation Report
+
+This document explains the implementation of the `INSERT` operation in the database engine, allowing the insertion of values into specified columns of a given table.
+
+## 🧾 Syntax
