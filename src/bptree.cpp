@@ -3,7 +3,7 @@ BPlusTreeNode* BPlusTree::findleaf(int key) {
     BPlusTreeNode* curr = root;
     while (!curr->isLeaf) {
         int i = 0;
-        while (i < curr->keys.size() && key >= curr->keys[i]) i++;
+        while (i < curr->keys.size() && key > curr->keys[i]) i++;
         curr = curr->child[i];
     }
     return curr;
@@ -20,7 +20,7 @@ BPlusTreeNode* findParent(BPlusTreeNode* current, BPlusTreeNode* child) {
     return nullptr;
 }
 
-void BPlusTree::insertkey(int key, vector<int>& value) {
+void BPlusTree::insertkey(int key, int value) {
     BPlusTreeNode* leaf = findleaf(key);
 
     // Insert into the leaf
@@ -64,7 +64,7 @@ void BPlusTree::_insertInternal(int key, BPlusTreeNode* parent, BPlusTreeNode* c
     }
 
     int i = 0;
-    while (i < parent->keys.size() && key >= parent->keys[i]) i++;
+    while (i < parent->keys.size() && key > parent->keys[i]) i++;
     parent->keys.insert(parent->keys.begin() + i, key);
     parent->child.insert(parent->child.begin() + i + 1, child);
 
@@ -92,112 +92,60 @@ void BPlusTree::_insertInternal(int key, BPlusTreeNode* parent, BPlusTreeNode* c
     }
 }
 vector<int> BPlusTree::searchkey(int key) {
-    BPlusTreeNode* leaf = findleaf(key);
-    for (int i = 0; i < leaf->keys.size(); ++i) {
-        if (leaf->keys[i] == key) return leaf->values[i];
-    }
-}
-void BPlusTree::deleteKey(int key) {
+    vector<int> result;
     BPlusTreeNode* leaf = findleaf(key);
 
-    auto it = find(leaf->keys.begin(), leaf->keys.end(), key);
-    if (it == leaf->keys.end()) {
-        cout << "Key " << key << " not found.\n";
-        return;
+    while (leaf != nullptr) {
+        for (int i = 0; i < leaf->keys.size(); ++i) {
+            if (leaf->keys[i] == key) {
+                result.push_back(leaf->values[i]);
+            } else if (leaf->keys[i] > key) {
+                return result;
+            }
+        }
+        leaf = leaf->next; // Go to the next leaf node
     }
 
-    _deleteFromLeaf(leaf, key);
+    return result;
+}
+BPlusTreeNode* BPlusTree::getLeftmostLeaf() {
+    BPlusTreeNode* current = root;
+
+    while (!current->isLeaf) {
+        current = current->child[0]; // Go to the leftmost child
+    }
+
+    return current; // This is the leftmost leaf
 }
 
-
-void BPlusTree::_deleteFromLeaf(BPlusTreeNode* leaf, int key) {
-    int idx = -1;
-    for (int i = 0; i < leaf->keys.size(); ++i) {
-        if (leaf->keys[i] == key) {
-            idx = i;
-            break;
+vector<int> BPlusTree::searchLessThan(int key) {
+    vector<int> result;
+    BPlusTreeNode* leaf = getLeftmostLeaf();
+    while (leaf != nullptr) {
+        for (int i = 0; i < leaf->keys.size(); ++i) {
+            if (leaf->keys[i] < key)
+                result.push_back(leaf->values[i]);
+            else
+                return result;
         }
+        leaf = leaf->next;
     }
+    return result;
+}
 
-    if (idx != -1) {
-        leaf->keys.erase(leaf->keys.begin() + idx);
-        leaf->values.erase(leaf->values.begin() + idx);
-    }
+vector<int> BPlusTree::searchGreaterThan(int key) {
+    vector<int> result;
+    BPlusTreeNode* leaf = findleaf(key);
 
-    int minKeys = ceil((maxkeys + 1) / 2.0) - 1;
-
-    if (leaf == root) {
-        // If root is leaf and becomes empty
-        if (leaf->keys.empty()) {
-            delete root;
-            root = new BPlusTreeNode(true);
+    while (leaf != nullptr) {
+        for (int i = 0; i < leaf->keys.size(); ++i) {
+            if (leaf->keys[i] <= key)
+                continue;
+            result.push_back(leaf->values[i]);
         }
-        return;
+        leaf = leaf->next;
     }
-
-    if (leaf->keys.size() >= minKeys) return;
-
-    // Underflow handling
-    BPlusTreeNode* parent = findParent(root, leaf);
-    int idxInParent = -1;
-    for (int i = 0; i < parent->child.size(); ++i) {
-        if (parent->child[i] == leaf) {
-            idxInParent = i;
-            break;
-        }
-    }
-
-    BPlusTreeNode* leftSibling = (idxInParent > 0) ? parent->child[idxInParent - 1] : nullptr;
-    BPlusTreeNode* rightSibling = (idxInParent < parent->child.size() - 1) ? parent->child[idxInParent + 1] : nullptr;
-
-    // Try borrowing from left
-    if (leftSibling && leftSibling->keys.size() > minKeys) {
-        leaf->keys.insert(leaf->keys.begin(), leftSibling->keys.back());
-        leaf->values.insert(leaf->values.begin(), leftSibling->values.back());
-        leftSibling->keys.pop_back();
-        leftSibling->values.pop_back();
-
-        parent->keys[idxInParent - 1] = leaf->keys[0];
-        return;
-    }
-
-    // Try borrowing from right
-    if (rightSibling && rightSibling->keys.size() > minKeys) {
-        leaf->keys.push_back(rightSibling->keys.front());
-        leaf->values.push_back(rightSibling->values.front());
-        rightSibling->keys.erase(rightSibling->keys.begin());
-        rightSibling->values.erase(rightSibling->values.begin());
-
-        parent->keys[idxInParent] = rightSibling->keys[0];
-        return;
-    }
-
-    // Merge with left sibling
-    if (leftSibling) {
-        leftSibling->keys.insert(leftSibling->keys.end(), leaf->keys.begin(), leaf->keys.end());
-        leftSibling->values.insert(leftSibling->values.end(), leaf->values.begin(), leaf->values.end());
-        leftSibling->next = leaf->next;
-
-        parent->keys.erase(parent->keys.begin() + idxInParent - 1);
-        parent->child.erase(parent->child.begin() + idxInParent);
-        delete leaf;
-    }
-    // Merge with right sibling
-    else if (rightSibling) {
-        leaf->keys.insert(leaf->keys.end(), rightSibling->keys.begin(), rightSibling->keys.end());
-        leaf->values.insert(leaf->values.end(), rightSibling->values.begin(), rightSibling->values.end());
-        leaf->next = rightSibling->next;
-
-        parent->keys.erase(parent->keys.begin() + idxInParent);
-        parent->child.erase(parent->child.begin() + idxInParent + 1);
-        delete rightSibling;
-    }
-
-    // If parent becomes empty and is root
-    if (parent == root && root->keys.empty()) {
-        root = root->child[0];
-        delete parent;
-    }
+    return result;
 }
 
 void BPlusTree::printTree() {
@@ -223,4 +171,186 @@ void BPlusTree::printTree() {
         level = next_level;
         depth++;
     }
+}
+void BPlusTree::clear() {
+    clearRecursive(root);
+    root = new BPlusTreeNode(true);  // Reset to an empty leaf node
+}
+
+// Helper function to recursively delete nodes
+void BPlusTree::clearRecursive(BPlusTreeNode* node) {
+    if (!node) return;
+
+    if (!node->isLeaf) {
+        for (BPlusTreeNode* child : node->child) {
+            clearRecursive(child);
+        }
+    }
+
+    delete node;
+}
+// void BPlusTree::deleteKey(int key) {
+//     BPlusTreeNode* leaf = findleaf(key);
+
+//     auto it = find(leaf->keys.begin(), leaf->keys.end(), key);
+//     if (it == leaf->keys.end()) {
+//         cout << "Key " << key << " not found.\n";
+//         return;
+//     }
+
+//     _deleteFromLeaf(leaf, key);
+// }
+
+
+// void BPlusTree::_deleteFromLeaf(BPlusTreeNode* leaf, int key) {
+//     int idx = -1;
+//     for (int i = 0; i < leaf->keys.size(); ++i) {
+//         if (leaf->keys[i] == key) {
+//             idx = i;
+//             break;
+//         }
+//     }
+
+//     if (idx != -1) {
+//         leaf->keys.erase(leaf->keys.begin() + idx);
+//         leaf->values.erase(leaf->values.begin() + idx);
+//     }
+
+//     int minKeys = ceil((maxkeys + 1) / 2.0) - 1;
+
+//     if (leaf == root) {
+//         // If root is leaf and becomes empty
+//         if (leaf->keys.empty()) {
+//             delete root;
+//             root = new BPlusTreeNode(true);
+//         }
+//         return;
+//     }
+
+//     if (leaf->keys.size() >= minKeys) return;
+
+//     // Underflow handling
+//     BPlusTreeNode* parent = findParent(root, leaf);
+//     int idxInParent = -1;
+//     for (int i = 0; i < parent->child.size(); ++i) {
+//         if (parent->child[i] == leaf) {
+//             idxInParent = i;
+//             break;
+//         }
+//     }
+
+//     BPlusTreeNode* leftSibling = (idxInParent > 0) ? parent->child[idxInParent - 1] : nullptr;
+//     BPlusTreeNode* rightSibling = (idxInParent < parent->child.size() - 1) ? parent->child[idxInParent + 1] : nullptr;
+
+//     // Try borrowing from left
+//     if (leftSibling && leftSibling->keys.size() > minKeys) {
+//         leaf->keys.insert(leaf->keys.begin(), leftSibling->keys.back());
+//         leaf->values.insert(leaf->values.begin(), leftSibling->values.back());
+//         leftSibling->keys.pop_back();
+//         leftSibling->values.pop_back();
+
+//         parent->keys[idxInParent - 1] = leaf->keys[0];
+//         return;
+//     }
+
+//     // Try borrowing from right
+//     if (rightSibling && rightSibling->keys.size() > minKeys) {
+//         leaf->keys.push_back(rightSibling->keys.front());
+//         leaf->values.push_back(rightSibling->values.front());
+//         rightSibling->keys.erase(rightSibling->keys.begin());
+//         rightSibling->values.erase(rightSibling->values.begin());
+
+//         parent->keys[idxInParent] = rightSibling->keys[0];
+//         return;
+//     }
+
+//     // Merge with left sibling
+//     if (leftSibling) {
+//         leftSibling->keys.insert(leftSibling->keys.end(), leaf->keys.begin(), leaf->keys.end());
+//         leftSibling->values.insert(leftSibling->values.end(), leaf->values.begin(), leaf->values.end());
+//         leftSibling->next = leaf->next;
+
+//         parent->keys.erase(parent->keys.begin() + idxInParent - 1);
+//         parent->child.erase(parent->child.begin() + idxInParent);
+//         delete leaf;
+//     }
+//     // Merge with right sibling
+//     else if (rightSibling) {
+//         leaf->keys.insert(leaf->keys.end(), rightSibling->keys.begin(), rightSibling->keys.end());
+//         leaf->values.insert(leaf->values.end(), rightSibling->values.begin(), rightSibling->values.end());
+//         leaf->next = rightSibling->next;
+
+//         parent->keys.erase(parent->keys.begin() + idxInParent);
+//         parent->child.erase(parent->child.begin() + idxInParent + 1);
+//         delete rightSibling;
+//     }
+
+//     // If parent becomes empty and is root
+//     if (parent == root && root->keys.empty()) {
+//         root = root->child[0];
+//         delete parent;
+//     }
+// }
+
+pair<BPlusTreeNode*, BPlusTreeNode*> BPlusTree::searchkeyRange(int key) {
+    BPlusTreeNode* first = nullptr;
+    BPlusTreeNode* last = nullptr;
+    BPlusTreeNode* leaf = findleaf(key);
+
+    while (leaf != nullptr) {
+        bool matched = false;
+        for (int i = 0; i < leaf->keys.size(); ++i) {
+            if (leaf->keys[i] == key) {
+                if (!first) first = leaf;
+                last = leaf;
+                matched = true;
+            } else if (leaf->keys[i] > key) {
+                return {first, last};
+            }
+        }
+        leaf = leaf->next;
+    }
+
+    return {first, last};
+}
+pair<BPlusTreeNode*, BPlusTreeNode*> BPlusTree::searchLessThanRange(int key) {
+    BPlusTreeNode* first = nullptr;
+    BPlusTreeNode* last = nullptr;
+    BPlusTreeNode* leaf = getLeftmostLeaf();
+
+    while (leaf != nullptr) {
+        bool anyMatch = false;
+        for (int i = 0; i < leaf->keys.size(); ++i) {
+            if (leaf->keys[i] < key) {
+                if (!first) first = leaf;
+                last = leaf;
+                anyMatch = true;
+            } else {
+                return {first, last};
+            }
+        }
+        if (!anyMatch) break;
+        leaf = leaf->next;
+    }
+
+    return {first, last};
+}
+pair<BPlusTreeNode*, BPlusTreeNode*> BPlusTree::searchGreaterThanRange(int key) {
+    BPlusTreeNode* first = nullptr;
+    BPlusTreeNode* last = nullptr;
+    BPlusTreeNode* leaf = findleaf(key);
+
+    while (leaf != nullptr) {
+        bool anyMatch = false;
+        for (int i = 0; i < leaf->keys.size(); ++i) {
+            if (leaf->keys[i] > key) {
+                if (!first) first = leaf;
+                last = leaf;
+                anyMatch = true;
+            }
+        }
+        leaf = leaf->next;
+    }
+
+    return {first, last};
 }

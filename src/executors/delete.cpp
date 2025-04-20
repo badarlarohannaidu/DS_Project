@@ -69,6 +69,60 @@ bool semanticParseDELETE()
 void executeDELETE()
 {
     logger.log("executeDELETE");
+    Table* table=tableCatalogue.getTable(parsedQuery.deleteRelationName);
+    int ind=table->getColumnIndex(parsedQuery.deleteFirstColumnName);
+    vector<int> result;
+    Cursor cursor1(table->tableName,0);
+    int u=0;
+    for(int i=0;i<table->rowCount;i++){
+        Page pg=bufferManager.getPage(table->tableName,u/table->maxRowsPerBlock);
+        vector<int> row=cursor1.getNext();
+        if((parsedQuery.deleteBinaryOperator==LESS_THAN && row[ind]<parsedQuery.deleteIntLiteral)||
+        (parsedQuery.deleteBinaryOperator==GREATER_THAN && row[ind]>parsedQuery.deleteIntLiteral)||
+        (parsedQuery.deleteBinaryOperator==LEQ && row[ind]<=parsedQuery.deleteIntLiteral)||
+        (parsedQuery.deleteBinaryOperator==GEQ && row[ind]>=parsedQuery.deleteIntLiteral)||
+        (parsedQuery.deleteBinaryOperator==EQUAL && row[ind]==parsedQuery.deleteIntLiteral)||
+        (parsedQuery.deleteBinaryOperator==NOT_EQUAL && row[ind]!=parsedQuery.deleteIntLiteral)){
+
+        }
+        else{
+            pg.setrow(u%table->maxRowsPerBlock,row);
+            bufferManager.writePage(table->tableName,(u)/table->maxRowsPerBlock,pg.getRows(),pg.rowcountfn());
+            bufferManager.deletePage("../data/temp/"+table->tableName + "_Page" + to_string(u/table->maxRowsPerBlock));
+            u+=1;
+        }
+        
+    }
+    int u1=0;
+    while(u<table->rowCount){
+        Page pg=bufferManager.getPage(table->tableName,u/table->maxRowsPerBlock);
+        vector<int> row(table->columnCount,0);
+            pg.deleteRow(row);
+            table->rowsPerBlockCount[u/table->maxRowsPerBlock]-=1;
+            bufferManager.writePage(table->tableName,(u)/table->maxRowsPerBlock,pg.getRows(),pg.rowcountfn());
+            bufferManager.deletePage("../data/temp/"+table->tableName + "_Page" + to_string(u/table->maxRowsPerBlock));
+            u+=1;
+            u1+=1;
+    }
+    int z=table->blockCount-1;
+    while(table->rowsPerBlockCount[z]==0){
+        bufferManager.deletePage("../data/temp/"+table->tableName + "_Page" + to_string(z));
+        bufferManager.deleteFile("../data/temp/"+table->tableName + "_Page" + to_string(z));
+        z-=1;
+        table->blockCount--;
+        table->rowsPerBlockCount.pop_back();
+    }
+    table->rowCount-=u1;
+    for(int ind2=0;ind2<table->columnCount;ind2++){
+    table->bptree[ind2]->clear();
+            Cursor cursor=table->getCursor();
+            vector<int> row;
+            for (int rowCounter = 0; rowCounter < table->rowCount; rowCounter++)
+            {
+                row = cursor.getNext();
+                table->bptree[ind2]->insertkey(row[ind2],rowCounter);
+            }
+    }
     cout << "Executing DELETE" << endl;
     return;
 }

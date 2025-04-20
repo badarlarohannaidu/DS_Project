@@ -81,6 +81,25 @@ bool semanticParseINSERT()
 void executeINSERT()
 {
     logger.log("executeINSERT");
+    Table* table=tableCatalogue.getTable(parsedQuery.insertRelationName);
+    vector<int> row(table->columnCount,0);
+    for(int i=0;i<parsedQuery.insertColumnNames.size();i++){
+        int ind=table->getColumnIndex(parsedQuery.insertColumnNames[i]);
+        row[ind]=parsedQuery.insertValues[i];
+    }
+    if((table->rowCount)%table->maxRowsPerBlock==0){
+        table->rowsPerBlockCount.push_back(0);
+        table->blockCount++;
+    }
+    Page page=bufferManager.getPage(table->tableName,(table->rowCount)/table->maxRowsPerBlock);
+    for(int i=0;i<table->columnCount;i++){
+        table->bptree[i]->insertkey(row[i],table->rowCount);
+    }
+    page.addRow(row);
+    table->rowsPerBlockCount[table->blockCount-1]+=1;
+    bufferManager.writePage(table->tableName,(table->rowCount)/table->maxRowsPerBlock,page.getRows(),page.rowcountfn());
+    bufferManager.deletePage("../data/temp/"+table->tableName + "_Page" + to_string((table->rowCount)/table->maxRowsPerBlock));
+    table->rowCount++;
     cout << "Executing INSERT" << endl;
     return;
 }

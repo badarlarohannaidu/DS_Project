@@ -17,7 +17,6 @@ class Page{
     int columnCount;
     int rowCount;
     vector<vector<int>> rows;
-
     public:
     vector<vector<int>> getRows(){
     return rows;
@@ -32,4 +31,7 @@ class Page{
     Page(string tableName, int pageIndex, vector<vector<int>> rows, int rowCount);
     vector<int> getRow(int rowIndex);
     void writePage();
+    bool addRow(vector<int> newRow);
+    void setrow(int i,vector<int> val);
+    bool deleteRow(vector<int> newRow);
 };

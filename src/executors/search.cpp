@@ -76,6 +76,81 @@ bool semanticParseSEARCH()
 void executeSEARCH()
 {
     logger.log("executeSEARCH");
+    Table* table=tableCatalogue.getTable(parsedQuery.searchRelationName);
+    Table* sertable=new Table(parsedQuery.searchResultRelationName, table->columns); 
+    int ind=table->getColumnIndex(parsedQuery.searchFirstColumnName);
+    if (parsedQuery.searchBinaryOperator == LESS_THAN || 
+        parsedQuery.searchBinaryOperator == LEQ || 
+        parsedQuery.searchBinaryOperator == NOT_EQUAL) {
+    
+        auto [first, last] = table->bptree[ind]->searchLessThanRange(parsedQuery.searchIntLiteral);
+        for (BPlusTreeNode* leaf = first; leaf != nullptr; leaf = leaf->next) {
+            for (int i = 0; i < leaf->keys.size(); ++i) {
+                if (leaf->keys[i] < parsedQuery.searchIntLiteral) {
+                    int rowIndex = leaf->values[i];
+                    Page pg = bufferManager.getPage(table->tableName, rowIndex / table->maxRowsPerBlock);
+                    vector<int> row = pg.getRow(rowIndex % table->maxRowsPerBlock);
+                    sertable->writeRow(row);
+                } else {
+                    break;
+                }
+            }
+            if (leaf == last) break;
+        }
+    }
+    
+    if (parsedQuery.searchBinaryOperator == LEQ || 
+        parsedQuery.searchBinaryOperator == GEQ || 
+        parsedQuery.searchBinaryOperator == EQUAL) {
+    
+        auto [first, last] = table->bptree[ind]->searchkeyRange(parsedQuery.searchIntLiteral);
+        for (BPlusTreeNode* leaf = first; leaf != nullptr; leaf = leaf->next) {
+            for (int i = 0; i < leaf->keys.size(); ++i) {
+                if (leaf->keys[i] == parsedQuery.searchIntLiteral) {
+                    int rowIndex = leaf->values[i];
+                    Page pg = bufferManager.getPage(table->tableName, rowIndex / table->maxRowsPerBlock);
+                    vector<int> row = pg.getRow(rowIndex % table->maxRowsPerBlock);
+                    sertable->writeRow(row);
+                } else if (leaf->keys[i] > parsedQuery.searchIntLiteral) {
+                    break;
+                }
+            }
+            if (leaf == last) break;
+        }
+    }
+    
+    if (parsedQuery.searchBinaryOperator == GREATER_THAN || 
+        parsedQuery.searchBinaryOperator == GEQ || 
+        parsedQuery.searchBinaryOperator == NOT_EQUAL) {
+    
+        auto [first, last] = table->bptree[ind]->searchGreaterThanRange(parsedQuery.searchIntLiteral);
+        for (BPlusTreeNode* leaf = first; leaf != nullptr; leaf = leaf->next) {
+            for (int i = 0; i < leaf->keys.size(); ++i) {
+                if (leaf->keys[i] > parsedQuery.searchIntLiteral) {
+                    int rowIndex = leaf->values[i];
+                    Page pg = bufferManager.getPage(table->tableName, rowIndex / table->maxRowsPerBlock);
+                    vector<int> row = pg.getRow(rowIndex % table->maxRowsPerBlock);
+                    sertable->writeRow(row);
+                }
+            }
+            if (leaf == last) break;
+        }
+    }
+    
+    sertable->blockify();
+    tableCatalogue.insertTable(sertable);
+    cout<<sertable->columnCount<<"\n";
+    for(int ind2=0;ind2<sertable->columnCount;ind2++){
+        sertable->bptree.push_back(new BPlusTree(10));
+                Cursor cursor=sertable->getCursor();
+                vector<int> row;
+                for (int rowCounter = 0; rowCounter < sertable->rowCount; rowCounter++)
+                {
+                    row = cursor.getNext();
+                    sertable->bptree[ind2]->insertkey(row[ind2],rowCounter);
+                }
+        }
+    cout<<"\n";
     cout << "Executing SEARCH" << endl;
     return;
 }

@@ -156,6 +156,7 @@ void ParsedQuery::clear()
     this->updateLastColumnName = "";
     this->updateRelationName = "";
     this->updateIntLiteral = 0;
+    this->updatevalue = 0;
 
     this->deleteBinaryOperator = NO_BINOP_CLAUSE;
     this->deleteFirstColumnName = "";

@@ -71,19 +71,19 @@ void executeLOAD()
         tableCatalogue.insertTable(table);
         cout << "Loaded Table. Column Count: " << table->columnCount << " Row Count: " << table->rowCount << endl;
         for(int i=0;i<table->columnCount;i++){
-            table->bptree.push_back(new BPlusTree(10));
+            table->bptree.push_back(new BPlusTree((BLOCK_SIZE * 1000) / (sizeof(int) * 2)));
             Cursor cursor=table->getCursor();
             vector<int> row;
             for (int rowCounter = 0; rowCounter < table->rowCount; rowCounter++)
             {
                 row = cursor.getNext();
-                table->bptree[i]->insertkey(row[i],row);
+                table->bptree[i]->insertkey(row[i],rowCounter);
             }
             
         }
 
     }
-    table->bptree[1]->printTree();
+    table->bptree[0]->printTree();
 
     return;
 }

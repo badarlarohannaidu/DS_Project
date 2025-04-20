@@ -144,6 +144,7 @@ public:
     string updateFirstColumnName = "";
     string updateLastColumnName = "";
     int updateIntLiteral = 0;
+    int updatevalue=0;
 
     BinaryOperator deleteBinaryOperator = NO_BINOP_CLAUSE;
     string deleteRelationName = "";

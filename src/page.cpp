@@ -36,7 +36,6 @@ Page::Page(string tableName, int pageIndex)
     uint maxRowCount = table.maxRowsPerBlock;
     vector<int> row(columnCount, 0);
     this->rows.assign(maxRowCount, row);
-
     ifstream fin(pageName, ios::in);
     this->rowCount = table.rowsPerBlockCount[pageIndex];
     int number;
@@ -124,3 +123,21 @@ void Page::writePage()
 void Page::setelement(int i,int j, int val) {
         this->rows[i][j]=val;
     }
+void Page::setrow(int i,vector<int> val){
+    this->rows[i]=val;
+}
+bool Page::addRow(vector<int> newRow) {
+    logger.log("Page::addRow");
+    cout<<this->rows.size()<<'\n';
+    cout<<this->rowCount<<"\n";
+    this->rows[this->rowCount] = newRow;
+    this->rowCount++;
+
+    return true;
+}
+bool Page::deleteRow(vector<int> newRow) {
+    logger.log("Page::deleteRow");
+    this->rows[this->rowCount-1] = newRow;
+    this->rowCount--;
+    return true;
+}
