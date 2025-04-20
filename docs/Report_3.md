@@ -8,11 +8,13 @@ This report explains the phase 3 command implementation with a focus on code sni
 3. **UPDATE**
 4. **DELETE**
 
-# SEARCH Command Implementation Report
+# SEARCH Command Implementation
 
-## Overview
+The `SEARCH` command enables users to query a relation based on a specified filter condition on a single column using a binary operator. The filtered results are stored in a new relation. 
 
-The `SEARCH` command enables users to query a relation based on a specified filter condition on a single column using a binary operator. The filtered results are stored in a new relation. The syntax for this command is as follows:
+## Syntax
+
+SYNTAX: res_table <- SEARCH FROM table_name WHERE column_name bin_op int_literal
 
 ## Components of Implementation
 
@@ -109,7 +111,7 @@ Performs the execution of the `SEARCH` query using B+ Tree indexing for efficien
 - **Index Reuse**: Reuses indexing strategy in the output for consistent performance.
 
 
-# INSERT Command implementation Report
+# INSERT Command implementation 
 
 This document explains the implementation of the `INSERT` operation in the database engine, allowing the insertion of values into specified columns of a given table.
 
@@ -192,7 +194,7 @@ Performs the actual insertion of data into the table.
 - `BPlusTree`: Used for indexing column values.
 - `bufferManager`: Manages in-memory pages and disk I/O.
 
-# UPDATE Command Implementation Report
+# UPDATE Command Implementation 
 
 This document explains the implementation of the `UPDATE` operation in the database engine, enabling the modification of values in specific rows of a table based on a conditional filter.
 
@@ -300,7 +302,7 @@ Executes the `UPDATE` query by filtering rows using a B+ Tree and updating value
 - **Index Rebuild**: Only the updated column's index is rebuilt to maintain efficiency and integrity.
 - **Temp File Cleanup**: Ensures no stale pages are left in the temporary directory.
 
-# DELETE Command Implementation Report
+# DELETE Command Implementation 
 
 This document explains the implementation of the `DELETE` operation in the database engine, which removes rows from a table based on a specified condition.
 
