@@ -74,33 +74,40 @@ Performs semantic validation of the `SEARCH` query to ensure it refers to valid 
 
 ### 3. `executeSEARCH()`
 
-This function performs the actual data filtering and result generation using B+ Tree indexing for performance.
+**Purpose**  
+Performs the execution of the `SEARCH` query using B+ Tree indexing for efficient data filtering.
 
-#### Key Steps:
+**Process**
+1. **Load Metadata**
+   - Retrieves the source table from the catalog (`tableCatalogue`).
+   - Initializes a new result table with the same schema as the source table.
 
-1. **Fetch Table & Column Index**:
-   - The source table is loaded from the catalog.
-   - A new result table is created with the same schema.
+2. **Index-Based Search**
+   - Determines the appropriate search method based on the operator (`<`, `=`, `>`).
+   - Executes one of the following B+ Tree methods:
+     - `searchLessThanRange()`
+     - `searchkeyRange()`
+     - `searchGreaterThanRange()`
+   - Filters rows by traversing the B+ Tree index on the specified column.
 
-2. **B+ Tree Search Strategy**:
-   - Uses `searchLessThanRange()`, `searchkeyRange()`, or `searchGreaterThanRange()` depending on the operator.
-   - Traverses the B+ Tree leaf nodes and filters rows based on the operator logic.
+3. **Write Results**
+   - Appends the filtered rows into the result table.
+   - Calls `blockify()` to organize rows into blocks for optimized storage.
 
-3. **Result Generation**:
-   - Filtered rows are written into the result table.
-   - `blockify()` is called to optimize storage.
+4. **Build Index**
+   - Constructs new B+ Tree indexes for each column in the result table.
 
-4. **Index Building**:
-   - After writing rows, new B+ Trees are built for each column of the result table.
+**Data Structures Updated**
+- `Table* table` (retrieved from `tableCatalogue`)
+- `resultTable` (new table created)
+- B+ Trees for result columns
 
----
+**Design Decisions**
+- **Efficient Search**: B+ Trees enable fast lookup and filtering.
+- **Operator Handling**: Explicit handling of all three comparison operators.
+- **Data Integrity**: Source table remains unchanged; results are saved in a new table.
+- **Index Reuse**: Reuses indexing strategy in the output for consistent performance.
 
-## Design Decisions
-
-- **Efficient Search**: B+ Trees are used for indexing and searching, ensuring faster access to filtered data.
-- **Operator Logic**: Multiple operator cases are handled explicitly and carefully.
-- **Non-destructive Execution**: The original table is never modified. The result is always a new table.
-- **Reusability**: B+ Tree structure is reused for index building even in the result table.
 
 # INSERT Command implementation Report
 
