@@ -1,5 +1,12 @@
 
+# Report for Phase 3 (Team 2)
 
+This report explains the phase 3 command implementation with a focus on code snippets and key algorithms:
+
+1. **SEARCH**
+2. **INSERT**
+3. **UPDATE**
+4. **DELETE**
 
 # SEARCH Command Implementation Report
 
