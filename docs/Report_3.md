@@ -439,6 +439,9 @@ THis codes might not work for generating empty tables
 Bplus trees are not created for tables which are generated from phase 2
 
 ## Contribution
-Bharat-Syntax parsing, search
-Ranjan- Report, Update
-Rohan- Insert, Delete
+
+- Rohan(2022101072) - Insert, Delete
+- Bharath(2022101044) - Syntax parsing, search
+- Ranjan(2023900028) - Report, Update
+
+
