@@ -20,39 +20,57 @@ The `SEARCH` command is implemented in three primary stages:
 
 ### 1. `syntacticParseSEARCH()`
 
-- Validates the structure of the command using token positions.
-- Checks the length of the query and presence of keywords `FROM` and `WHERE`.
-- Parses and stores components like:
-  - Result table name
-  - Source table name
-  - Column to filter on
-  - Binary operator
-  - Integer literal for comparison
+**Purpose**  
+Validates the syntax of the `SEARCH` query.
 
-#### Supported Operators:
-| Operator | Meaning         |
-|----------|-----------------|
-| `<`      | Less than       |
-| `>`      | Greater than    |
-| `<=` / `=<` | Less than or equal |
-| `>=` / `=>` | Greater than or equal |
-| `==`     | Equal           |
-| `!=`     | Not equal       |
+**Process**
+- Checks that the total number of tokens is exactly 9.
+- Validates that the query has the format:  
+  `res_table <- SEARCH FROM table_name WHERE column_name bin_op int_literal`
+- Ensures:
+  - `"FROM"` is at index 3.
+  - `"WHERE"` is at index 5.
+- Extracts and assigns:
+  - `parsedQuery.searchResultRelationName` ← result relation (index 0)
+  - `parsedQuery.searchRelationName` ← source table name (index 4)
+  - `parsedQuery.searchFirstColumnName` ← column to filter on (index 6)
+  - `parsedQuery.searchBinaryOperator` ← operator (`<`, `>`, `==`, etc., at index 7)
+  - `parsedQuery.searchIntLiteral` ← right-hand side integer literal (index 8)
+- Validates the binary operator.
+- Validates the literal value using regex to confirm it is an integer.
 
-- Uses regex to verify that the comparison value is an integer.
+**Data Structures Updated**
+- `parsedQuery.searchResultRelationName`
+- `parsedQuery.searchRelationName`
+- `parsedQuery.searchFirstColumnName`
+- `parsedQuery.searchBinaryOperator`
+- `parsedQuery.searchIntLiteral`
+
+**Errors Handled**
+- Incorrect number of tokens
+- Missing or misplaced `"FROM"` or `"WHERE"` keywords
+- Invalid or unsupported binary operator
+- Non-integer literal value
 
 ---
 
 ### 2. `semanticParseSEARCH()`
 
-- Ensures that:
-  - The result table name does not already exist.
-  - The source table exists in the catalog.
-  - The specified column exists in the source table.
+**Purpose**  
+Performs semantic validation of the `SEARCH` query to ensure it refers to valid and consistent database entities.
 
-If any condition fails, a **semantic error** is thrown.
+**Process**
+- Verifies that the result relation name (`parsedQuery.searchResultRelationName`) does **not already exist** in the table catalog.
+- Checks that the source relation (`parsedQuery.searchRelationName`) **exists** in the catalog.
+- Confirms that the specified column (`parsedQuery.searchFirstColumnName`) **exists** in the source table.
 
----
+**Data Structures Checked**
+- `tableCatalogue`
+
+**Errors Handled**
+- Result table name already exists (would overwrite existing data)
+- Source table does not exist
+- Specified column not found in the source table
 
 ### 3. `executeSEARCH()`
 
@@ -88,4 +106,81 @@ This function performs the actual data filtering and result generation using B+ 
 
 This document explains the implementation of the `INSERT` operation in the database engine, allowing the insertion of values into specified columns of a given table.
 
-## 🧾 Syntax
+## Syntax
+INSERT INTO table_name col1 = val1 col2 = val2 col3 = val3 ...
+
+
+## Components of Implementation
+
+The `INSERT` command is implemented in three primary stages:
+
+### 1. `syntacticParseINSERT()`
+
+**Purpose**:  
+Validates the syntax of the `INSERT` query.
+
+**Process**:
+- Ensures token count is sufficient and structure begins with `INSERT INTO`.
+- Captures the table name.
+- Parses triplets of `column = value` starting from index 3.
+- Validates:
+  - The presence of an `=` sign.
+  - That the value is a valid integer using regular expressions.
+
+**Data Structures Updated**:
+- `parsedQuery.insertRelationName`
+- `parsedQuery.insertColumnNames`
+- `parsedQuery.insertValues`
+
+**Errors Handled**:
+- Insufficient tokens
+- Missing or incorrect `=`
+- Non-integer value
+- No columns specified
+
+---
+
+### 2. `semanticParseINSERT()`
+
+**Purpose**:  
+Checks the semantic validity of the query.
+
+**Validations**:
+- The table must exist in the catalog.
+- Each specified column must be part of the table schema.
+
+**Errors Handled**:
+- Table does not exist
+- Invalid column names
+
+---
+
+### 3. `executeINSERT()`
+
+**Purpose**:  
+Performs the actual insertion of data into the table.
+
+**Execution Steps**:
+1. Retrieves the target table.
+2. Initializes a new row with zeroes.
+3. Assigns values to the correct column indices.
+4. Checks if a new block is required; increments metadata accordingly.
+5. Loads the appropriate `Page` using `bufferManager`.
+6. Updates each column's B+ tree index.
+7. Adds the row to the page.
+8. Writes the page back to disk and deletes the temporary in-memory page.
+9. Increments the table’s `rowCount`.
+
+**Key Operations**:
+- Page management via `bufferManager`
+- B+ tree index updates
+- Metadata tracking for rows per block and block count
+
+
+## Data Structures Involved
+
+- `parsedQuery`: Stores parsed query details.
+- `Table`: Represents an in-memory table with metadata and indexing.
+- `Page`: Represents a page/block of rows.
+- `BPlusTree`: Used for indexing column values.
+- `bufferManager`: Manages in-memory pages and disk I/O.
